@@ -1,13 +1,7 @@
 // App.jsx
 import { Routes, Route } from "react-router-dom";
-import {
-  AdminGuard,
-  AppLayout,
-  Footer,
-  Navbar,
-  ProtectedRoute,
-  ScrollToHashElement,
-} from "./components/layout";
+
+// PAGES
 import Curriculum from "./pages/Curriculum";
 import Dashboard from "./pages/Dashboard";
 import FAQ from "./pages/FAQ";
@@ -25,21 +19,28 @@ import ResetPasswordPage from "./pages/ResetPasswordPage";
 import Support from "./pages/Support";
 import Terms from "./pages/Terms";
 
-// Import Admin Pages
+// Admin Pages
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminUsers from "./pages/AdminUsers";
 import AdminContentPage from "./pages/AdminContentPage";
 import AdminFlagged from "./pages/AdminFlagged";
 import AdminAnalytics from "./pages/AdminAnalytics";
 
-import {
-  useCourseThemeUpdater,
-  usePageViewTracker,
-  useCookieConsent,
-} from "./hooks";
-import { AdminLayout } from "./components/admin";
-import { CookieNotice } from "./components/settings";
-import { useTheme } from "./context";
+// HOOKS
+import { useCourseThemeUpdater } from "./hooks/useCourseThemeUpdater";
+import { usePageViewTracker } from "./hooks/usePageViewTracker";
+import { useCookieConsent } from "./hooks/useCookieConsent";
+
+// COMPONENTS
+import AdminLayout from "./components/admin/AdminLayout";
+import AdminGuard from "./components/layout/AdminGuard";
+import AppLayout from "./components/layout/AppLayout";
+import Footer from "./components/layout/Footer";
+import Navbar from "./components/layout/Navbar";
+import ProtectedRoute from "./components/layout/ProtectedRoute";
+import ScrollToHashElement from "./components/layout/ScrollToHashElement";
+import CookieNotice from "./components/settings/CookieNotice";
+import { useTheme } from "./context/ThemeContext";
 
 import ModalManager from "./modals/ModalManager";
 
