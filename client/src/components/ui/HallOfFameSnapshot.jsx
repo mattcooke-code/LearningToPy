@@ -1,6 +1,6 @@
 // HallOfFameSnapshot.jsx
-import { Trophy, Clock } from "lucide-react";
 import Spinner from "./Spinner";
+import { Trophy, Clock } from "lucide-react";
 
 /**
  * Compact snapshot of the Hall of Fame for the Dashboard sidebar.

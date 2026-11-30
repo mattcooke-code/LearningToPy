@@ -1,6 +1,6 @@
 // components/ui/JourneyCard.jsx
-import { Trophy, Clock, Star, Target, ChevronRight } from "lucide-react";
 import Spinner from "./Spinner";
+import { Trophy, Clock, Star, Target, ChevronRight } from "lucide-react";
 
 /**
  * JourneyCard — An evolving dashboard card that tells the story of a student's

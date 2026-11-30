@@ -2,10 +2,10 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { CodeBlock } from "../lesson";
-import { useTheme } from "../../context";
+import { useTheme } from "../../context/ThemeContext";
+import CodeBlock from "../lesson/CodeBlock";
 import ImageViewer from "./ImageViewer";
-import { slugifyHeading, parseContent } from "../../utils";
+import { slugifyHeading, parseContent } from "../../utils/markdownUtils";
 
 // ── Static configuration ────────────────────────────────────────
 

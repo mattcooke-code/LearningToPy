@@ -1,9 +1,9 @@
 // BackToTopButton.jsx
 import { useState, useEffect, useCallback, memo } from "react";
 import { useLocation } from "react-router-dom";
-import { useTheme } from "../../context";
+import { useTheme } from "../../context/ThemeContext";
 import { PYTHON_BLUE, PYTHON_YELLOW } from "../../constants/themeConstants";
-import { shouldUseThemeColor } from "../../utils";
+import { shouldUseThemeColor } from "../../utils/colorUtilities";
 import { ArrowUp } from "lucide-react";
 
 const BackToTopButton = memo(function BackToTopButton({

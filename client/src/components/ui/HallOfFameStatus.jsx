@@ -1,7 +1,7 @@
 // components/ui/HallOfFameStatus.jsx
 import { useState } from "react";
-import { Trophy, Clock, Star, ChevronRight } from "lucide-react";
 import Spinner from "./Spinner";
+import { Trophy, Clock, Star } from "lucide-react";
 
 const HallOfFameStatus = ({ completionData, loading, onOptIn }) => {
   const [optInLoading, setOptInLoading] = useState(false);
