@@ -1,8 +1,9 @@
-// Login.jsx (Updated snippet)
+// Login.jsx
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { useAuth } from "../context";
-import { LoadingState, Spinner } from "../components/ui";
+import { useAuth } from "../context/AuthContext";
+import LoadingState from "../components/ui/LoadingState";
+import Spinner from "../components/ui/Spinner";
 
 const Login = () => {
   const [credential, setCredential] = useState("");

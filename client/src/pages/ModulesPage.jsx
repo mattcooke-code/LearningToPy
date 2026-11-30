@@ -1,10 +1,18 @@
 // client/src/pages/ModulesPage.jsx
 import { useEffect, useState } from "react";
-import { useAuth, useTheme } from "../context";
-import { BackToTopButton, LoadingState, ErrorState } from "../components/ui";
-import { ModulesHeader, ModulesGrid, ModulesStats } from "../components/module";
-import { apiClient } from "../services";
-import { getErrorMessage } from "../utils";
+// CONTEXT
+import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
+// COMPONENTS
+import ModulesGrid from "../components/module/ModulesGrid";
+import ModulesHeader from "../components/module/ModulesHeader";
+import ModulesStats from "../components/module/ModulesStats";
+import BackToTopButton from "../components/ui/BackToTopButton";
+import ErrorState from "../components/ui/ErrorState";
+import LoadingState from "../components/ui/LoadingState";
+// SERVICES & UTILITIES
+import { apiClient } from "../services/api";
+import { getErrorMessage } from "../utils/getErrorMessage";
 
 /**
  * @fileoverview

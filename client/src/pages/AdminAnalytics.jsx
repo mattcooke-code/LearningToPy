@@ -10,18 +10,22 @@
  */
 
 import { useState, useMemo, useCallback } from "react";
-import { adminApiClient } from "../services";
-import { AdminPage } from "../components/admin";
-import { RefreshButton, LoadingState, ErrorState } from "../components/ui";
-import { useAdminData } from "../hooks";
-import {
-  MetricsGrid,
-  QuickStats,
-  TopContent,
-  UserSegmentation,
-} from "../components/analytics";
-import { ActivityChart, GrowthChart, DevicesChart } from "../components/charts";
+import { useAdminData } from "../hooks/useAdminData";
+
+import AdminPage from "../components/admin/AdminPage";
+import { MetricsGrid } from "../components/analytics/MetricsGrid";
+import { QuickStats } from "../components/analytics/QuickStats";
+import { TopContent } from "../components/analytics/TopContent";
+import { UserSegmentation } from "../components/analytics/UserSegmentation";
+import { ActivityChart } from "../components/charts/ActivityChart";
+import { DevicesChart } from "../components/charts/DevicesChart";
+import { GrowthChart } from "../components/charts/GrowthChart";
+import ErrorState from "../components/ui/ErrorState";
+import LoadingState from "../components/ui/LoadingState";
+import RefreshButton from "../components/ui/RefreshButton";
+
 import { ANALYTICS_TIME_RANGES } from "../constants/adminConstants";
+import { adminApiClient } from "../services/api";
 
 /**
  * Analytics dashboard component for monitoring platform-wide metrics and user engagement.

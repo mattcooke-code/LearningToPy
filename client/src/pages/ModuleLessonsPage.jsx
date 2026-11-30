@@ -1,15 +1,20 @@
 // ModuleLessonsPage.jsx
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { useAuth, useTheme } from "../context";
-import { BackToTopButton, LoadingState, ErrorState } from "../components/ui";
-import {
-  LessonsList,
-  ModuleHeader,
-  QuickActions,
-} from "../components/module_lesson";
+// CONTEXT
+import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
+// COMPONENTS
+import LessonsList from "../components/module_lesson/LessonsList";
+import ModuleHeader from "../components/module_lesson/ModuleHeader";
+import QuickActions from "../components/module_lesson/QuickActions";
+import BackToTopButton from "../components/ui/BackToTopButton";
+import ErrorState from "../components/ui/ErrorState";
+import LoadingState from "../components/ui/LoadingState";
+// SERVICES & UTILITIES
 import { apiClient } from "../services";
-import { getErrorMessage, calculateModuleLessonProgress } from "../utils";
+import { getErrorMessage } from "../utils/getErrorMessage";
+import { calculateModuleLessonProgress } from "../utils/progressCalculations";
 
 /**
  * Module lessons listing page that displays all lessons within a specific module.

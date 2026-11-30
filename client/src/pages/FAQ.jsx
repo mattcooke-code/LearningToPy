@@ -1,7 +1,8 @@
 // FAQ.jsx
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useTheme } from "../context";
+import { useTheme } from "../context/ThemeContext";
+import BackToTopButton from "../components/ui/BackToTopButton";
 import {
   ChevronDown,
   ChevronUp,
@@ -13,7 +14,6 @@ import {
   Shield,
   HelpCircle,
 } from "lucide-react";
-import { BackToTopButton } from "../components/ui";
 
 /**
  * Frequently Asked Questions page with searchable content and categorized answers.

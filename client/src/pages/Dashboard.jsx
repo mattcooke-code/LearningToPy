@@ -1,27 +1,30 @@
 // Dashboard.jsx
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { useAuth, useTheme } from "../context";
-import {
-  useDashboardData,
-  useCourseCompletion,
-  useStreakNotifications,
-  useHallOfFame,
-} from "../hooks";
-import {
-  ProgressGauge,
-  BackToTopButton,
-  SegmentedLevelProgressBar,
-  Spinner,
-  LeaderboardRow,
-  LoadingState,
-  ErrorState,
-  HallOfFameSnapshot,
-  JourneyCard,
-  StatsCard,
-} from "../components/ui";
-import { HallOfFameModal, LeaderboardModal } from "../modals";
+// CONTEXT
+import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
+// HOOKS & DATA
+import { useCourseCompletion } from "../hooks/useCourseCompletion";
+import { useDashboardData } from "../hooks/useDashboardData";
+import { useHallOfFame } from "../hooks/useHallOfFame";
+import { useStreakNotifications } from "../hooks/useStreakNotifications";
 import { BADGES_BY_ID } from "../data/badges";
+// COMPONENTS
+import BackToTopButton from "../components/ui/BackToTopButton";
+import ErrorState from "../components/ui/ErrorState";
+import HallOfFameSnapshot from "../components/ui/HallOfFameSnapshot";
+import JourneyCard from "../components/ui/JourneyCard";
+import LeaderboardRow from "../components/ui/LeaderboardRow";
+import LoadingState from "../components/ui/LoadingState";
+import ProgressGauge from "../components/ui/ProgressGauge";
+import SegmentedLevelProgressBar from "../components/ui/SegmentedLevelProgressBar";
+import Spinner from "../components/ui/Spinner";
+import StatsCard from "../components/ui/StatsCard";
+// MODALS
+import HallOfFameModal from "../modals/HallOfFameModal";
+import LeaderboardModal from "../modals/LeaderboardModal";
+// ICONS
 import { ArrowRight, BookOpen, CheckCircle } from "lucide-react";
 
 const FALLBACK_PROGRESS = {

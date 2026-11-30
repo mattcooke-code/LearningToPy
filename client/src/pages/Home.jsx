@@ -1,9 +1,10 @@
 // Home.jsx
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth, useTheme } from "../context";
-import { StickyNavbar } from "../components/layout";
-import { BackToTopButton } from "../components/ui";
+import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
+import StickyNavbar from "../components/layout/StickyNavbar";
+import BackToTopButton from "../components/ui/BackToTopButton";
 import {
   Rocket,
   Trophy,

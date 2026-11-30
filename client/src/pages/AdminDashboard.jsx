@@ -6,20 +6,19 @@
  * and navigation to other admin sections with comprehensive error handling and loading states.
  */
 
-// /client/src/pages/AdminDashboard.jsx (updated with unwrapped responses)
+// /client/src/pages/AdminDashboard.jsx
 import { useMemo, useState, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useNotification } from "../context";
-import {
-  AdminPage,
-  AdminStatsCard,
-  FlaggedContentList,
-} from "../components/admin";
-import { BaseModal, RefreshButton } from "../components/ui";
-import { useAdminData } from "../hooks";
-import { adminApiClient } from "../services";
+import { useNotification } from "../context/NotificationContext";
+import { useAdminData } from "../hooks/useAdminData";
+import BadgeAwardModal from "../modals/BadgeAwardModal";
+import AdminPage from "../components/admin/AdminPage";
+import AdminStatsCard from "../components/admin/AdminStatsCard";
+import FlaggedContentList from "../components/admin/FlaggedContentList";
+import BaseModal from "../components/ui/BaseModal";
+import RefreshButton from "../components/ui/RefreshButton";
+import { adminApiClient } from "../services/api";
 import { calculateAdminDashboardStats } from "../utils/statsManagement";
-import { BadgeAwardModal } from "../modals";
 
 /**
  * Main administrative dashboard component providing platform oversight and management tools.

@@ -1,10 +1,10 @@
 // ForgotPasswordPage.jsx
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useNotification } from "../context";
-import { authApiClient } from "../services";
-import { getErrorMessage } from "../utils";
-import { Spinner } from "../components/ui";
+import { useNotification } from "../context/NotificationContext";
+import Spinner from "../components/ui/Spinner";
+import { authApiClient } from "../services/api";
+import { getErrorMessage } from "../utils/getErrorMessage";
 
 /**
  * Password recovery page for initiating password reset process via email.

@@ -1,8 +1,8 @@
 // Curriculum.jsx
-import React from "react";
 import { Link } from "react-router-dom";
+import { useTheme } from "../context/ThemeContext";
+import BackToTopButton from "../components/ui/BackToTopButton";
 import {
-  BookOpen,
   CheckCircle,
   ArrowRight,
   Code,
@@ -19,8 +19,6 @@ import {
   Award,
   ChevronRight,
 } from "lucide-react";
-import { BackToTopButton } from "../components/ui";
-import { useTheme } from "../context";
 
 /**
  * @fileoverview

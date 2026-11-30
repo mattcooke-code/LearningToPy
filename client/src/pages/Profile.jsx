@@ -1,5 +1,19 @@
 // Profile.jsx
 import { useMemo, useState } from "react";
+// CONTEXT
+import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
+// HOOKS & DATA
+import { useDashboardData } from "../hooks/useDashboardData";
+import { BADGES_BY_ID } from "../data/badges";
+// COMPONENTS
+import BackToTopButton from "../components/ui/BackToTopButton";
+import LoadingState from "../components/ui/LoadingState";
+import SegmentedLevelProgressBar from "../components/ui/SegmentedLevelProgressBar";
+import BadgeModal from "../modals/BadgeModal";
+import AccountManagement from "../components/settings/AccountManagement";
+import PrivacySettings from "../components/settings/PrivacySettings";
+// ICONS
 import {
   Award,
   Settings,
@@ -8,16 +22,6 @@ import {
   Target,
   TrendingUp,
 } from "lucide-react";
-import { useAuth, useTheme } from "../context";
-import { useDashboardData } from "../hooks";
-import {
-  BackToTopButton,
-  SegmentedLevelProgressBar,
-  LoadingState,
-} from "../components/ui";
-import { BadgeModal } from "../modals";
-import { PrivacySettings, AccountManagement } from "../components/settings";
-import { BADGES_BY_ID } from "../data/badges";
 
 /**
  * @fileoverview
