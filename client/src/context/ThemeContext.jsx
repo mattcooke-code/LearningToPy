@@ -36,17 +36,17 @@ import {
   useEffect,
 } from "react";
 import { useLocation } from "react-router-dom";
-import { THEME_COLORS, THEME_TEXT_COLORS } from "../constants/themeConstants";
+import { THEME_COLORS } from "../constants/themeConstants";
 import {
-  resolveCourseThemeColor,
+  applyThemeColor,
+  DEFAULT_THEME_COLOR,
   getStoredThemeColor,
-  setStoredThemeColor,
   getTextColorForTheme,
   resetStoredThemeColor,
-  applyThemeColor,
+  resolveCourseThemeColor,
+  setStoredThemeColor,
   shouldUseThemeColor,
-  DEFAULT_THEME_COLOR,
-} from "../utils";
+} from "../utils/colorUtilities";
 
 // ---------------------------------------------------------------------------
 // Context Definition

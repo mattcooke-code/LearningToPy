@@ -32,24 +32,26 @@ import {
   useMemo,
 } from "react";
 import { useNotification } from "../context/NotificationContext";
-import {
-  getUserLocalDate,
-  getErrorMessage,
-  getStoredAccessToken,
-  isTokenValid,
-  setTokenMemory,
-} from "../utils";
 import { syncStoredConsentToBackend } from "../hooks/useCookieConsent";
 import {
   apiClient,
   authApiClient,
   adminApiClient,
   setupInterceptors,
+  BACKEND_URL,
+} from "../services/api";
+import {
   setupSessionEndTracking,
   clearSessionId,
   sendSessionEnd,
-  BACKEND_URL,
-} from "../services";
+} from "../services/session";
+import { getUserLocalDate } from "../utils/dateUtils";
+import { getErrorMessage } from "../utils/getErrorMessage";
+import {
+  getStoredAccessToken,
+  isTokenValid,
+  setTokenMemory,
+} from "../utils/tokenUtils";
 
 // ---------------------------------------------------------------------------
 // Re-export API clients for consumers that need direct access
