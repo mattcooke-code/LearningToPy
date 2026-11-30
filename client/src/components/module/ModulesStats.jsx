@@ -1,5 +1,5 @@
 // components/ModulesStats.jsx
-import { useTheme } from "../../context";
+import { useTheme } from "../../context/ThemeContext";
 
 /**
  * Statistics dashboard displaying a user's course progress and XP.

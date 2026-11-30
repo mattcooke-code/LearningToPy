@@ -1,6 +1,6 @@
 // ModulesHeader.jsx
-import { useTheme } from "../../context";
-import { calculateModulesCompletionProgress } from "../../utils";
+import { useTheme } from "../../context/ThemeContext";
+import { calculateModulesCompletionProgress } from "../../utils/progressCalculations";
 
 /**
  * Header component for the modules page displaying learning path title and progress.
