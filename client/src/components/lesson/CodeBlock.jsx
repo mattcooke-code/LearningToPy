@@ -1,7 +1,8 @@
 // CodeBlock.jsx
 import { useEffect, useRef, useState } from "react";
-import { useTheme } from "../../context";
-import { CodeThemeToggle, PythonSyntaxHighlighter } from "../ui";
+import { useTheme } from "../../context/ThemeContext";
+import CodeThemeToggle from "../ui/CodeThemeToggle";
+import PythonSyntaxHighlighter from "../ui/PythonSyntaxHighlighter";
 import { Check, Copy } from "lucide-react";
 
 /**

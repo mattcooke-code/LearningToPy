@@ -1,5 +1,6 @@
 // LessonNavigation.jsx
 import { Link } from "react-router-dom";
+import { useTheme } from "../../context/ThemeContext";
 import {
   ArrowLeft,
   ArrowRight,
@@ -7,7 +8,6 @@ import {
   RefreshCw,
   Trophy,
 } from "lucide-react";
-import { useTheme } from "../../context";
 
 /**
  * @fileoverview

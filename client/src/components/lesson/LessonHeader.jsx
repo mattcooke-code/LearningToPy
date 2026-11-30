@@ -1,11 +1,4 @@
-import {
-  CheckCircle,
-  Clock,
-  Star,
-  BookOpen,
-  RefreshCw,
-  Flag,
-} from "lucide-react";
+import { CheckCircle, Clock, Star, RefreshCw, Flag } from "lucide-react";
 
 /**
  * @fileoverview

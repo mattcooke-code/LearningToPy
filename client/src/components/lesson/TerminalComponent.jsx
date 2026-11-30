@@ -8,6 +8,11 @@ import {
   forwardRef,
   useImperativeHandle,
 } from "react";
+import { usePython } from "../../context/PythonContext";
+import { useTheme } from "../../context/ThemeContext";
+import { useFileDownload } from "../../hooks/useFileDownload";
+import PythonSyntaxHighlighter from "../ui/PythonSyntaxHighlighter";
+import Spinner from "../ui/Spinner";
 import {
   Terminal as TerminalIcon,
   Play,
@@ -18,9 +23,6 @@ import {
   AlertCircle,
   AlertTriangle,
 } from "lucide-react";
-import { usePython, useTheme } from "../../context";
-import { PythonSyntaxHighlighter, Spinner } from "../ui";
-import { useFileDownload } from "../../hooks/useFileDownload";
 
 /**
  * @fileoverview

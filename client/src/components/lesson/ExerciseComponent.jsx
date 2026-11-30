@@ -1,5 +1,25 @@
 // ExerciseComponent.jsx
 import { useState, useRef, useCallback, useMemo, useEffect } from "react";
+// CONTEXT
+import { useNotification } from "../../context/NotificationContext";
+import { usePython } from "../../context/PythonContext";
+import { useTheme } from "../../context/ThemeContext";
+// HOOKS & DATA
+import { useFileDownload } from "../../hooks/useFileDownload";
+import { getFileCreationCode } from "../../data/fileExercises";
+// COMPONENTS
+import CodeBlock from "../lesson/CodeBlock";
+import CodeEditor from "../lesson/CodeEditor";
+import TerminalComponent from "../lesson/TerminalComponent";
+import CodeThemeToggle from "../ui/CodeThemeToggle";
+import MarkdownRenderer from "../ui/MarkdownRenderer";
+import Spinner from "../ui/Spinner";
+// SERVICES & UTILITIES
+import { apiClient } from "../../services/api";
+import { validateWithPyodide } from "../../services/pythonCodeValidationService";
+import { getUserLocalDate } from "../../utils/dateUtils";
+import { getErrorMessage } from "../../utils/getErrorMessage";
+// ICONS
 import {
   Code2,
   RefreshCw,
@@ -7,15 +27,6 @@ import {
   CheckCircle,
   XCircle,
 } from "lucide-react";
-import { CodeThemeToggle, Spinner } from "../ui";
-import { CodeBlock, CodeEditor, TerminalComponent } from "../lesson";
-import { useTheme, usePython, useNotification } from "../../context";
-import { apiClient } from "../../services";
-import { MarkdownRenderer } from "../ui";
-import { useFileDownload } from "../../hooks";
-import { validateWithPyodide } from "../../services/pythonCodeValidationService";
-import { getErrorMessage, getUserLocalDate } from "../../utils";
-import { getFileCreationCode } from "../../data/fileExercises";
 
 /**
  * @fileoverview

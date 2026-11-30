@@ -13,8 +13,9 @@ import {
   syntaxHighlighting,
 } from "@codemirror/language";
 import { gutter, GutterMarker } from "@codemirror/view";
-import { usePython, useTheme } from "../../context";
-import { Spinner } from "../ui";
+import { usePython } from "../../context/PythonContext";
+import { useTheme } from "../../context/ThemeContext";
+import Spinner from "../ui/Spinner";
 import { Play, AlertCircle } from "lucide-react";
 
 /**
