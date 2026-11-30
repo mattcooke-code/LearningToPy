@@ -1,6 +1,6 @@
 // useHallOfFame.js
 import { useState, useEffect, useCallback } from "react";
-import { apiClient } from "../services";
+import { apiClient } from "../services/api";
 
 /**
  * Fetches Hall of Fame data for snapshots and modals.

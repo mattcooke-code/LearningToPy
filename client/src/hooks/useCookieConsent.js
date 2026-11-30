@@ -1,7 +1,7 @@
 // /client/src/hooks/useCookieConsent.js
 import { useState, useEffect } from "react";
-import { useAuth } from "../context";
-import { apiClient } from "../services";
+import { useAuth } from "../context/AuthContext";
+import { apiClient } from "../services/api";
 
 export const CONSENT_KEY = "cookie-consent";
 export const CONSENT_DATE_KEY = "cookie-consent-date";

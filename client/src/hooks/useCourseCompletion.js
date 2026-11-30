@@ -1,7 +1,7 @@
 // hooks/useCourseCompletion.js
 import { useState, useEffect } from "react";
-import { apiClient } from "../services";
-import { useAuth } from "../context";
+import { useAuth } from "../context/AuthContext";
+import { apiClient } from "../services/api";
 
 export const useCourseCompletion = () => {
   const { user, isAuthenticated } = useAuth();

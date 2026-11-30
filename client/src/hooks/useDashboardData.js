@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { apiClient } from "../services";
-import { getUserLocalDate } from "../utils";
+import { apiClient } from "../services/api";
+import { getUserLocalDate } from "../utils/dateUtils";
 
 export const useDashboardData = (
   user,

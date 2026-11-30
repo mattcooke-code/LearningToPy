@@ -9,7 +9,7 @@ import {
   DEFAULT_MODULE_FORM_DATA,
   mapModuleToFormData,
   normalizeModuleForAPI,
-} from "../utils/lessonFormUtils";
+} from "../utils/moduleFormUtils";
 import { calculateModuleEditorStats } from "../utils/statsManagement";
 import {
   X,

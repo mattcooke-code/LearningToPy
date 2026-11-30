@@ -12,7 +12,7 @@
  */
 
 import { useCallback, useMemo } from "react";
-import { useNotification } from "../context";
+import { useNotification } from "../context/NotificationContext";
 
 export const useConfirmActions = () => {
   const { showConfirm } = useNotification();

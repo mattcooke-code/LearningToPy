@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
-import { useNotification } from "../context";
-import { getAdminErrorMessage, getSuccessMessage } from "../utils";
+import { useNotification } from "../context/NotificationContext";
+import { getAdminErrorMessage } from "../utils/getErrorMessage";
+import { getSuccessMessage } from "../utils/getSuccessMessage";
 
 /**
  * Create a standardised mutation handler for admin operations.

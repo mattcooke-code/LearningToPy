@@ -19,12 +19,13 @@
 
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { useTheme, useAuth } from "../context";
+import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 import {
   DEFAULT_THEME_PATHS,
   ADMIN_PATH_PREFIX,
 } from "../constants/themeConstants";
-import { apiClient } from "../services";
+import { apiClient } from "../services/api";
 
 /**
  * Keep the theme colour in sync with the user's course progress.
