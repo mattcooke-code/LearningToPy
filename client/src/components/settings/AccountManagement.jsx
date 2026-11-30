@@ -1,8 +1,8 @@
 // components/settings/AccountManagement.jsx
-import { ArrowLeft } from "lucide-react";
 import ChangePassword from "./ChangePassword";
 import DeleteAccount from "./DeleteAccount";
 import ExportData from "./ExportData";
+import { ArrowLeft } from "lucide-react";
 
 /**
  * Container component for account management sections.

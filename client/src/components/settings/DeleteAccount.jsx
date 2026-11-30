@@ -1,10 +1,11 @@
 // components/profile/DeleteAccount.jsx
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useNotification, useAuth } from "../../context";
-import { apiClient } from "../../services";
-import { getErrorMessage } from "../../utils";
-import { LoadingState } from "../ui";
+import { useAuth } from "../../context/AuthContext";
+import { useNotification } from "../../context/NotificationContext";
+import LoadingState from "../ui/LoadingState";
+import { apiClient } from "../../services/api";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 const DeleteAccount = ({ onBack }) => {
   const [step, setStep] = useState(1); // 1: warning, 2: confirmation text, 3: password

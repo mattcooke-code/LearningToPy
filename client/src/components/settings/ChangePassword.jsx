@@ -1,9 +1,9 @@
 // components/profile/ChangePassword.jsx
 import { useState } from "react";
-import { useNotification } from "../../context";
-import { authApiClient } from "../../services";
-import { getErrorMessage } from "../../utils";
-import { LoadingState } from "../ui";
+import { useNotification } from "../../context/NotificationContext";
+import LoadingState from "../ui/LoadingState";
+import { authApiClient } from "../../services/api";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 const ChangePassword = () => {
   const [form, setForm] = useState({

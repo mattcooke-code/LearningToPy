@@ -1,14 +1,15 @@
 // /src/components/settings/PrivacySettings.jsx
 import { useRef, useState, useEffect } from "react";
-import { Shield, Eye, EyeOff, User, Cookie } from "lucide-react";
-import { apiClient } from "../../services";
-import { getErrorMessage, getSuccessMessage } from "../../utils";
-import { useAuth } from "../../context";
+import { useAuth } from "../../context/AuthContext";
 import {
   CONSENT_KEY,
   CONSENT_DATE_KEY,
   CONSENT_EVENT,
 } from "../../hooks/useCookieConsent";
+import { apiClient } from "../../services/api";
+import { getErrorMessage } from "../../utils/getErrorMessage";
+import { getSuccessMessage } from "../../utils/getSuccessMessage";
+import { Shield, Eye, EyeOff, User, Cookie } from "lucide-react";
 
 /**
  * Privacy settings form controlling leaderboard visibility and cookie consent.
