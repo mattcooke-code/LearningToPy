@@ -1,16 +1,7 @@
 // /src/modals/FlagResolutionModal.jsx
 import { useState } from "react";
-import { BaseModal } from "../components/ui";
-import {
-  Flag,
-  AlertTriangle,
-  CheckCircle,
-  XCircle,
-  Eye,
-  Send,
-  User,
-  BookOpen,
-} from "lucide-react";
+import BaseModal from "../components/ui/BaseModal";
+import { CheckCircle, XCircle, Eye, Send, User, BookOpen } from "lucide-react";
 
 /**
  * @fileoverview

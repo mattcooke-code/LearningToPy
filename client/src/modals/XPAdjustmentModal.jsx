@@ -1,7 +1,7 @@
 // /src/modals/XPAdjustmentModal.jsx
 import { useState } from "react";
-import { useNotification } from "../context";
-import { BaseModal } from "../components/ui";
+import { useNotification } from "../context/NotificationContext";
+import BaseModal from "../components/ui/BaseModal";
 import { TrendingUp, TrendingDown, Info, AlertTriangle } from "lucide-react";
 
 /**

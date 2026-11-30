@@ -1,9 +1,11 @@
 // LeaderboardModal.jsx
 import { useEffect, useMemo, useState } from "react";
-import { useNotification } from "../context";
-import { apiClient } from "../services";
-import { getErrorMessage } from "../utils";
-import { BaseModal, LeaderboardRow, Spinner } from "../components/ui";
+import { useNotification } from "../context/NotificationContext";
+import BaseModal from "../components/ui/BaseModal";
+import LeaderboardRow from "../components/ui/LeaderboardRow";
+import Spinner from "../components/ui/Spinner";
+import { apiClient } from "../services/api";
+import { getErrorMessage } from "../utils/getErrorMessage";
 
 /**
  * Gamification modal displaying competitive leaderboards for global and module rankings.

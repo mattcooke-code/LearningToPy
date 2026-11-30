@@ -1,6 +1,6 @@
 // /src/modals/BadgeModal.jsx
 import { useMemo } from "react";
-import { BaseModal } from "../components/ui";
+import BaseModal from "../components/ui/BaseModal";
 import { BADGE_LIBRARY } from "../data/badges";
 
 /**

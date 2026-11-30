@@ -1,8 +1,8 @@
 // /src/modals/FlaggedLessonPreviewModal.jsx
 import { useState, useEffect } from "react";
-import { BaseModal } from "../components/ui";
-import { MarkdownRenderer } from "../components/ui";
-import { apiClient } from "../services";
+import BaseModal from "../components/ui/BaseModal";
+import MarkdownRenderer from "../components/ui/MarkdownRenderer";
+import { apiClient } from "../services/api";
 import {
   BookOpen,
   Flag,

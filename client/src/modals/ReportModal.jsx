@@ -1,9 +1,9 @@
 // components/modals/ReportModal.jsx
 import { useState } from "react";
-import { useNotification } from "../context";
-import { BaseModal } from "../components/ui";
-import { apiClient } from "../services";
-import { getErrorMessage } from "../utils";
+import { useNotification } from "../context/NotificationContext";
+import BaseModal from "../components/ui/BaseModal";
+import { apiClient } from "../services/api";
+import { getErrorMessage } from "../utils/getErrorMessage";
 import { Flag } from "lucide-react";
 
 const ISSUE_TYPES = [

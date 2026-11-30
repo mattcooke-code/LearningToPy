@@ -1,8 +1,8 @@
 // /src/modals/ProgressOverrideModal.jsx
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { useNotification } from "../context";
-import { BaseModal } from "../components/ui";
-import { adminApiClient } from "../services";
+import { useNotification } from "../context/NotificationContext";
+import BaseModal from "../components/ui/BaseModal";
+import { adminApiClient } from "../services/api";
 import {
   BookOpen,
   FileText,

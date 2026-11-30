@@ -1,8 +1,10 @@
 // /src/modals/UserDetailModal.jsx
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { useNotification } from "../context";
-import { BaseModal, Spinner } from "../components/ui";
-import { adminApiClient } from "../services";
+import { useNotification } from "../context/NotificationContext";
+import BaseModal from "../components/ui/BaseModal";
+import Spinner from "../components/ui/Spinner";
+import { adminApiClient } from "../services/api";
+import { STAT_COLOR_MAP } from "../constants/uiColors";
 import {
   Calendar,
   Trophy,
@@ -23,9 +25,6 @@ import {
   HelpCircle,
   X as XIcon,
 } from "lucide-react";
-
-// Utils & Constants
-import { STAT_COLOR_MAP } from "../constants/uiColors";
 
 // Define STAT_COLOR_MAP if not imported
 const DEFAULT_STAT_COLORS = {

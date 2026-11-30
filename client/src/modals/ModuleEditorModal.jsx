@@ -1,8 +1,16 @@
 // /src/modals/ModuleEditorModal.jsx
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { BaseModal } from "../components/ui";
-import { useNotification } from "../context";
-import { adminApiClient } from "../services";
+import { useNotification } from "../context/NotificationContext";
+import { useConfirmActions } from "../hooks/useConfirmActions";
+import { ICON_MAP } from "../components/icons/ModuleIconMap";
+import BaseModal from "../components/ui/BaseModal";
+import { adminApiClient } from "../services/api";
+import {
+  DEFAULT_MODULE_FORM_DATA,
+  mapModuleToFormData,
+  normalizeModuleForAPI,
+} from "../utils/lessonFormUtils";
+import { calculateModuleEditorStats } from "../utils/statsManagement";
 import {
   X,
   Save,
@@ -19,18 +27,6 @@ import {
   Shield,
   Zap,
 } from "lucide-react";
-
-// Hooks & Utilities
-import { useConfirmActions } from "../hooks";
-import {
-  DEFAULT_MODULE_FORM_DATA,
-  mapModuleToFormData,
-  normalizeModuleForAPI,
-  calculateModuleEditorStats,
-} from "../utils";
-
-// Icons
-import { ICON_MAP } from "../components/icons/ModuleIconMap";
 
 /**
  * @fileoverview

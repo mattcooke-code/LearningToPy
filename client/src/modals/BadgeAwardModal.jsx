@@ -1,8 +1,8 @@
 // /src/modals/BadgeAwardModal.jsx
 import { useState, useEffect, useCallback } from "react";
-import { useNotification } from "../context";
-import { adminApiClient } from "../services";
-import { BaseModal } from "../components/ui";
+import { useNotification } from "../context/NotificationContext";
+import BaseModal from "../components/ui/BaseModal";
+import { adminApiClient } from "../services/api";
 import { Search, Award, Loader2, Check, X, Trophy } from "lucide-react";
 import { BADGE_DEFINITIONS_CORE } from "@shared/constants/badgeDefinitions.cjs";
 

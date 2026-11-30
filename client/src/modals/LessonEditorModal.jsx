@@ -1,8 +1,13 @@
 import { useState, useEffect, useRef } from "react";
-import { BaseModal } from "../components/ui";
+import { useNotification } from "../context/NotificationContext";
+import BaseModal from "../components/ui/BaseModal";
 import SearchableSelect from "../components/ui/SearchableSelect";
-import { useNotification } from "../context";
-import { adminApiClient } from "../services";
+import { adminApiClient } from "../services/api";
+import {
+  DEFAULT_LESSON_FORM_DATA,
+  mapLessonToFormData,
+  normalizeLessonForAPI,
+} from "../utils/lessonFormUtils";
 import {
   FileText,
   Settings,
@@ -17,13 +22,6 @@ import {
   Tag,
   ChevronDown,
 } from "lucide-react";
-
-// Utilities
-import {
-  DEFAULT_LESSON_FORM_DATA,
-  mapLessonToFormData,
-  normalizeLessonForAPI,
-} from "../utils/lessonFormUtils";
 
 // Icons for tabs
 const TABS = [

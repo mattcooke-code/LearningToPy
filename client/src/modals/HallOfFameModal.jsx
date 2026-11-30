@@ -1,8 +1,9 @@
 // HallOfFameModal.jsx
 import { useState } from "react";
-import { useNotification } from "../context";
-import { useHallOfFame } from "../hooks";
-import { BaseModal, Spinner } from "../components/ui";
+import { useNotification } from "../context/NotificationContext";
+import { useHallOfFame } from "../hooks/useHallOfFame";
+import BaseModal from "../components/ui/BaseModal";
+import Spinner from "../components/ui/Spinner";
 import { Trophy, Clock, Zap } from "lucide-react";
 
 /**
