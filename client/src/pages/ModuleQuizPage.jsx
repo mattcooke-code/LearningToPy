@@ -2,7 +2,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 // CONTEXT
-import { useAuth } from "../context/AuthContext";
 import { useNotification } from "../context/NotificationContext";
 import { useTheme } from "../context/ThemeContext";
 // COMPONENTS
@@ -109,13 +108,8 @@ import {
 const ModuleQuizPage = () => {
   const { moduleId } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const {
-    themeColor,
-    themeTextColor,
-    updateThemeFromCourseProgress,
-    isDarkMode,
-  } = useTheme();
+  const { themeColor, themeTextColor, updateThemeFromCourseProgress } =
+    useTheme();
   const { showToast } = useNotification();
 
   const [module, setModule] = useState(null);
