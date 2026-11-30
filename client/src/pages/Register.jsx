@@ -1,8 +1,9 @@
 // Register.jsx
 import { useEffect, useState, useMemo } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { useAuth } from "../context";
-import { Spinner, LoadingState } from "../components/ui";
+import { useAuth } from "../context/AuthContext";
+import LoadingState from "../components/ui/LoadingState";
+import Spinner from "../components/ui/Spinner";
 
 // ── Constants (computed once on module load) ──────────────────────
 

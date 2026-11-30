@@ -1,9 +1,12 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { useNotification } from "../context";
-import { authApiClient } from "../services";
-import { getErrorMessage, getSuccessMessage } from "../utils";
-import { LoadingState, ErrorState, Spinner } from "../components/ui";
+import { useNotification } from "../context/NotificationContext";
+import LoadingState from "../components/ui/LoadingState";
+import ErrorState from "../components/ui/ErrorState";
+import Spinner from "../components/ui/Spinner";
+import { authApiClient } from "../services/api";
+import { getErrorMessage } from "../utils/getErrorMessage";
+import { getSuccessMessage } from "../utils/getSuccessMessage";
 
 /**
  * @fileoverview

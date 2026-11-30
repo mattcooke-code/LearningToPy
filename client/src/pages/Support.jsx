@@ -1,5 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useNotification } from "../context/NotificationContext";
+import { useTheme } from "../context/ThemeContext";
+import BackToTopButton from "../components/ui/BackToTopButton";
+import { apiClient } from "../services/api";
+import { getErrorMessage } from "../utils/getErrorMessage";
+import { getSuccessMessage } from "../utils/getSuccessMessage";
 import {
   Mail,
   MessageSquare,
@@ -8,13 +14,8 @@ import {
   CheckCircle2,
   HelpCircle,
   BookOpen,
-  Zap,
   ChevronDown,
 } from "lucide-react";
-import { useNotification, useTheme } from "../context";
-import { apiClient } from "../services";
-import { getErrorMessage, getSuccessMessage } from "../utils";
-import { BackToTopButton } from "../components/ui";
 
 /**
  * Support and feedback page with comprehensive contact form and help resources.

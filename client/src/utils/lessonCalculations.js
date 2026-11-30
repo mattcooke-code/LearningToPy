@@ -11,8 +11,7 @@
  * @requires ./progressCalculations
  */
 
-import { apiClient } from "../services";
-import { calculateModuleLessonProgress } from "./progressCalculations";
+import { apiClient } from "../services/api";
 
 /**
  * Calculate the next lesson in a module by fetching the full lesson list

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { BackToTopButton, MarkdownRenderer } from "../components/ui";
+import BackToTopButton from "../components/ui/BackToTopButton";
+import MarkdownRenderer from "../components/ui/MarkdownRenderer";
 
 /**
  * Terms of Service page that renders the terms.md content.

@@ -1,8 +1,8 @@
 // pages/TerminalPlayground.jsx
 import { useState, useMemo } from "react";
-import { Terminal as TerminalIcon, BookOpen, Code } from "lucide-react";
+import { useTheme } from "../context/ThemeContext";
 import TerminalComponent from "../components/lesson/TerminalComponent";
-import { useTheme } from "../context";
+import { Terminal as TerminalIcon, BookOpen, Code } from "lucide-react";
 
 /**
  * Interactive Python playground page with integrated terminal and learning examples.
