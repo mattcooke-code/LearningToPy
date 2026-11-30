@@ -1,6 +1,6 @@
 // LessonList.jsx
-import { BookOpen } from "lucide-react";
 import LessonItem from "./LessonItem";
+import { BookOpen } from "lucide-react";
 
 /**
  * Container component that renders either a list of lessons or an empty state.

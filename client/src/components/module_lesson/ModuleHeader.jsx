@@ -1,6 +1,6 @@
 // ModuleHeader.jsx
+import ProgressCircle from "../ui/ProgressCircle";
 import { ArrowLeft } from "lucide-react";
-import { ProgressCircle } from "../ui";
 
 /**
  * Header section for module detail page with back navigation and progress tracking.
