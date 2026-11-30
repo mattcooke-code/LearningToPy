@@ -1,20 +1,23 @@
 // LessonPage.jsx
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { useAuth, useNotification, useTheme } from "../context";
-import { LoadingState, ErrorState, BackToTopButton } from "../components/ui";
-import {
-  LessonHeader,
-  LessonContent,
-  LessonNavigation,
-} from "../components/lesson";
-import { apiClient } from "../services";
-import { ReportModal } from "../modals";
-import {
-  getErrorMessage,
-  calculateNextLessonManually,
-  getUserLocalDate,
-} from "../utils";
+// CONTEXT
+import { useNotification } from "../context/NotificationContext";
+import { useTheme } from "../context/ThemeContext";
+// COMPONENTS
+import LessonContent from "../components/lesson/LessonContent";
+import LessonHeader from "../components/lesson/LessonHeader";
+import LessonNavigation from "../components/lesson/LessonNavigation";
+import BackToTopButton from "../components/ui/BackToTopButton";
+import ErrorState from "../components/ui/ErrorState";
+import LoadingState from "../components/ui/LoadingState";
+// MODALS
+import ReportModal from "../modals/ReportModal";
+// SERVICES & UTILITIES
+import { apiClient } from "../services/api";
+import { getUserLocalDate } from "../utils/dateUtils";
+import { getErrorMessage } from "../utils/getErrorMessage";
+import { calculateNextLessonManually } from "../utils/lessonCalculations";
 
 /**
  * @fileoverview
@@ -83,7 +86,6 @@ import {
 const LessonPage = () => {
   const { id: lessonId } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
   const { updateThemeFromCourseProgress } = useTheme();
   const { showToast } = useNotification();
   const isCompletingRef = useRef(false);
@@ -195,11 +197,15 @@ const LessonPage = () => {
       }
     } catch (err) {
       console.error("Completion call failed:", err);
+      showToast(
+        getErrorMessage(err, "Failed to mark lesson complete"),
+        "error",
+      );
     } finally {
       setIsSubmitting(false);
       isCompletingRef.current = false;
     }
-  }, [lesson, lessonId, isReviewMode, handleLessonCompletionUI]);
+  }, [lesson, lessonId, isReviewMode, handleLessonCompletionUI, showToast]);
 
   // --- 4. Main Fetcher ---
   const fetchLesson = useCallback(async () => {
@@ -303,7 +309,6 @@ const LessonPage = () => {
     markLessonComplete,
   ]);
 
-  // --- Helper Helpers ---
   const lessonFullyCompleted = lesson?.isCompleted || false;
   const isLastLesson = !nextLesson && lessonFullyCompleted;
 
@@ -342,11 +347,6 @@ const LessonPage = () => {
         isSubmitting={isSubmitting}
         isLastLesson={isLastLesson}
         nextLessonId={nextLesson?._id}
-        exerciseCompleted={exerciseCompleted}
-        setExerciseCompleted={setExerciseCompleted}
-        quizCompleted={quizCompleted}
-        onQuizComplete={handleQuizComplete}
-        setQuizCompleted={setQuizCompleted}
       />
 
       <LessonNavigation

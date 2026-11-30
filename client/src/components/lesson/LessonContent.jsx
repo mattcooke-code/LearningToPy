@@ -1,13 +1,9 @@
 // LessonContent.jsx
-import { Lightbulb } from "lucide-react";
-import { useTheme } from "../../context";
-import { QuizComponent, ExerciseComponent, CodeBlock } from "../lesson";
-import {
-  CodeThemeToggle,
-  MarkdownRenderer,
-  PythonSyntaxHighlighter,
-} from "../ui";
-import { CheckCircle } from "lucide-react";
+import CodeBlock from "../lesson/CodeBlock";
+import ExerciseComponent from "../lesson/ExerciseComponent";
+import QuizComponent from "../lesson/QuizComponent";
+import MarkdownRenderer from "../ui/MarkdownRenderer";
+import { Lightbulb, CheckCircle } from "lucide-react";
 
 /**
  * @fileoverview
@@ -89,13 +85,7 @@ const LessonContent = ({
   isSubmitting,
   onQuizComplete,
   lessonId,
-  exerciseCompleted,
-  setExerciseCompleted,
-  quizCompleted,
-  setQuizCompleted,
 }) => {
-  const { isCodeDark } = useTheme();
-
   const moduleNumber =
     lesson.moduleNumber ||
     (lesson.module?.order !== undefined ? `M${lesson.module.order}` : "M0");
@@ -163,7 +153,7 @@ const LessonContent = ({
       )}
 
       {/* Theory Lesson Completion */}
-      {lesson.contentType === "theory" &&
+      {lesson.contentType === "THEORY" &&
         !lesson.quiz &&
         !lesson.isCompleted &&
         !isReviewMode && (

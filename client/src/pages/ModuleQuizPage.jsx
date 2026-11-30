@@ -1,22 +1,26 @@
 // ModuleQuizPage.jsx
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { useAuth, useNotification, useTheme } from "../context";
+// CONTEXT
+import { useAuth } from "../context/AuthContext";
+import { useNotification } from "../context/NotificationContext";
+import { useTheme } from "../context/ThemeContext";
+// COMPONENTS
+import BackToTopButton from "../components/ui/BackToTopButton";
+import ErrorState from "../components/ui/ErrorState";
+import LoadingState from "../components/ui/LoadingState";
+import MarkdownRenderer from "../components/ui/MarkdownRenderer";
+// SERVICES & UTILITIES
+import { apiClient } from "../services/api";
+import { getUserLocalDate } from "../utils/dateUtils";
+import { getErrorMessage } from "../utils/getErrorMessage";
 import {
-  LoadingState,
-  ErrorState,
-  BackToTopButton,
-  MarkdownRenderer,
-} from "../components/ui";
-import { apiClient } from "../services";
-import {
-  getErrorMessage,
   shuffleArray,
   buildShuffledOptions,
   getShuffledOptions,
   getActualIndex,
-  getUserLocalDate,
-} from "../utils";
+} from "../utils/quizUtils";
+// ICONS
 import {
   Trophy,
   CheckCircle,
@@ -290,6 +294,24 @@ const ModuleQuizPage = () => {
     setSelectedReviewQuestion(questionResult);
   };
 
+  useEffect(() => {
+    const handleEscape = (e) => {
+      if (e.key === "Escape" && selectedReviewQuestion) {
+        closeReviewQuestion();
+      }
+    };
+
+    if (selectedReviewQuestion) {
+      document.addEventListener("keydown", handleEscape);
+      const modal = document.querySelector('role="dialog');
+      if (modal) modal.focus();
+    }
+
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [selectedReviewQuestion]);
+
   // Close review modal
   const closeReviewQuestion = () => {
     setSelectedReviewQuestion(null);
@@ -458,6 +480,9 @@ const ModuleQuizPage = () => {
           <div
             className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50"
             onClick={closeReviewQuestion}
+            role="dialog"
+            aria-modal="true"
+            tabIndex={-1}
           >
             <div
               className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6"

@@ -1,15 +1,10 @@
 // QuizComponent.jsx
-import { useEffect, useState } from "react";
-import {
-  CheckCircle,
-  HelpCircle,
-  RotateCcw,
-  AlertCircle,
-  Loader2,
-} from "lucide-react";
-import { useNotification } from "../../context";
-import { apiClient } from "../../services";
-import { MarkdownRenderer } from "../ui";
+import { useEffect, useRef, useState } from "react";
+import { useNotification } from "../../context/NotificationContext";
+import { apiClient } from "../../services/api";
+import MarkdownRenderer from "../ui/MarkdownRenderer";
+import { getUserLocalDate } from "../../utils/dateUtils";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 import {
   areAllQuestionsAnswered,
   resetQuestionState,
@@ -17,7 +12,13 @@ import {
   getOptionButtonClass,
   isLessonQuizComplete,
 } from "../../utils/quizUtils";
-import { getUserLocalDate } from "../../utils";
+import {
+  CheckCircle,
+  HelpCircle,
+  RotateCcw,
+  AlertCircle,
+  Loader2,
+} from "lucide-react";
 
 /**
  * @fileoverview
@@ -115,13 +116,16 @@ const QuizComponent = ({
 
   const { showToast } = useNotification();
 
-  // Check if lesson quiz is complete whenever results change
+  // Track if we have already fired completion to prevent duplicates
+  const completionFiredRef = useRef(false);
+
   useEffect(() => {
     if (isModuleQuiz) return;
 
     const isComplete = isLessonQuizComplete(quizArray, results);
 
-    if (isComplete && !quizCompleted) {
+    if (isComplete && !quizCompleted && !completionFiredRef.current) {
+      completionFiredRef.current = true;
       setQuizCompleted(true);
       if (onQuizComplete) {
         onQuizComplete(true);
@@ -164,28 +168,10 @@ const QuizComponent = ({
         completed: data.isCorrect,
       };
 
-      setResults((prev) => {
-        const updated = {
-          ...prev,
-          [questionId]: newResult,
-        };
-
-        // Check completion with the NEW results object
-        const allCorrect = quizArray.every((q) => {
-          const qKey = q._id || q.id;
-          return updated[qKey]?.isCorrect === true;
-        });
-
-        if (allCorrect && !quizCompleted && onQuizComplete) {
-          // Use setTimeout to avoid state update during render
-          setTimeout(() => {
-            setQuizCompleted(true);
-            onQuizComplete(true);
-          }, 0);
-        }
-
-        return updated;
-      });
+      setResults((prev) => ({
+        ...prev,
+        [questionId]: newResult,
+      }));
 
       // If this answer completes the lesson, the parent shows one
       // "Lesson completed! +N XP" toast with the full total, so skip this one.
@@ -199,8 +185,9 @@ const QuizComponent = ({
         [questionId]: data.feedback,
       }));
 
-      // When the lesson is fully completed by this answer, pass data up
-      if (data.completed) {
+      // Only fire completion once, and only if data.completed is true
+      if (data.completed && !completionFiredRef.current) {
+        completionFiredRef.current = true;
         setQuizCompleted(true);
         if (onQuizComplete) {
           onQuizComplete(true);
@@ -212,6 +199,7 @@ const QuizComponent = ({
       }
     } catch (err) {
       console.error("Submission error:", err);
+      showToast(getErrorMessage(err, "Failed to submit answer"), "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -244,6 +232,7 @@ const QuizComponent = ({
       }
     } catch (err) {
       console.error("Module quiz submission error:", err);
+      showToast(getErrorMessage(err, "Failed to submit quiz"), "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -252,6 +241,7 @@ const QuizComponent = ({
   const resetQuestion = (questionId) => {
     resetQuestionState(questionId, setAnswers, setResults);
     setQuizCompleted(false);
+    completionFiredRef.current = false;
   };
 
   const allAnswered = areAllQuestionsAnswered(quizArray, answers);
@@ -302,7 +292,6 @@ const QuizComponent = ({
         const result = results[qKey];
         const currentAttempts = attempts[qKey] || 0;
         const isCorrect = result?.isCorrect;
-
         const questionCardClass = !result?.show
           ? "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-sm"
           : isCorrect
@@ -340,18 +329,14 @@ const QuizComponent = ({
                   />
                 ))}
             </div>
-
             <div className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-6">
               <MarkdownRenderer content={q.question} />
             </div>
-
             <div className="grid grid-cols-1 gap-3">
               {q.options.map((option, oIdx) => {
                 const isSelected = answers[qKey] === oIdx;
                 const showResults = result?.show;
                 const isCorrectAnswer = oIdx === q.correctAnswer;
-
-                // Only show correct answer marker if we should reveal it
                 const showAsCorrect =
                   showResults &&
                   shouldShowCorrectAnswer(qKey) &&
@@ -363,7 +348,6 @@ const QuizComponent = ({
                   result?.isCorrect,
                 );
 
-                // Override for showing correct answer
                 if (showAsCorrect) {
                   btnClass =
                     "border-2 border-green-500 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300";
@@ -388,19 +372,17 @@ const QuizComponent = ({
               })}
             </div>
 
-            {/* Lesson Mode Check Button */}
             {!isModuleQuiz && !result?.completed && (
               <button
                 onClick={() => checkSingleAnswer(qKey, qIdx)}
                 disabled={answers[qKey] === undefined || isSubmitting}
-                className="mt-6 flex items-center justify-center space-x-2 bg-python-dark hover:bg-python-yellow dark:bg-python-yellow dark:hover:bg-python-blue text-white hover:text-gray-800 dark:text-gray-800 dark:hover:text-white  px-6 py-2 rounded-lg font-bold disabled:opacity-50 transition-all"
+                className="mt-6 flex items-center justify-center space-x-2 bg-python-dark hover:bg-python-yellow dark:bg-python-yellow dark:hover:bg-python-blue text-white hover:text-gray-800 dark:text-gray-800 dark:hover:text-white px-6 py-2 rounded-lg font-bold disabled:opacity-50 transition-all"
               >
                 {isSubmitting && <Loader2 className="animate-spin" size={18} />}
                 <span>Check Answer</span>
               </button>
             )}
 
-            {/* Feedback display */}
             {result?.show && (
               <div
                 className={`mt-4 p-3 rounded border ${
@@ -414,7 +396,6 @@ const QuizComponent = ({
                 <div className="text-sm italic text-gray-700 dark:text-gray-300">
                   <MarkdownRenderer content={getFeedbackContent(qKey, q)} />
                 </div>
-
                 {!isCorrect && !isModuleQuiz && (
                   <button
                     onClick={() => resetQuestion(qKey)}
@@ -429,7 +410,6 @@ const QuizComponent = ({
         );
       })}
 
-      {/* Module Quiz Submit Button */}
       {isModuleQuiz && allAnswered && (
         <div className="text-center p-6 bg-blue-50 dark:bg-blue-900/20 rounded-2xl border-2 border-blue-200 dark:border-blue-800">
           <button
@@ -442,7 +422,6 @@ const QuizComponent = ({
         </div>
       )}
 
-      {/* Quiz Completion Message */}
       {!isModuleQuiz && quizCompleted && (
         <div className="p-6 bg-green-50 dark:bg-green-900/20 border-2 border-green-200 dark:border-green-800 rounded-2xl text-center">
           <div className="flex items-center justify-center space-x-2 mb-2">
