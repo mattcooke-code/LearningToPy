@@ -1,18 +1,21 @@
 // ContentManagementTable.jsx
 import { useState, useEffect, useMemo, useCallback } from "react";
+// CONTEXT
 import { useNotification } from "../../context/NotificationContext";
+// HOOKS
 import { useConfirmActions } from "../../hooks/useConfirmActions";
 import { useContentFilter } from "../../hooks/useContentFilter";
-import {
-  ContentStats,
-  ContentToolbar,
-  EmptyState,
-  GridView,
-  GroupedView,
-  TableView,
-} from "../content_managment";
+// COMPONENTS
+import { ContentStats } from "../content_managment/ContentStats";
+import { ContentToolbar } from "../content_managment/ContentToolbar";
+import { EmptyState } from "../content_managment/EmptyState";
+import GridView from "../content_managment/GridView";
+import GroupedView from "../content_managment/GroupedView";
+import TableView from "../content_managment/TableView";
+// MODALS
 import LessonEditorModal from "../../modals/LessonEditorModal";
 import ModuleEditorModal from "../../modals/ModuleEditorModal";
+// SERVICES & UTILITIES
 import { adminApiClient } from "../../services/api";
 import { calculateContentStats } from "../../utils/statsManagement";
 

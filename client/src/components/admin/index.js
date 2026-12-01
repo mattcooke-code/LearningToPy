@@ -1,9 +1,0 @@
-export { default as AdminLayout } from "./AdminLayout";
-export { default as AdminPage } from "./AdminPage";
-export { default as AdminPageHeader } from "./AdminPageHeader";
-export { default as AdminSidebar } from "./AdminSidebar";
-export { default as AdminStatsCard } from "./AdminStatsCard";
-export { default as ContentManagementTable } from "./ContentManagementTable";
-export { default as FlaggedContentList } from "./FlaggedContentList";
-export { default as UserManagementTable } from "./UserManagementTable";
-export { default as UserTableFilters } from "./UserTableFilters";
