@@ -1,5 +1,8 @@
 // components/ContentBadges.jsx
-import { getDifficultyStyles, getDifficultyLabel } from "../../utils";
+import {
+  getDifficultyStyles,
+  getDifficultyLabel,
+} from "../../utils/contentHelpers";
 
 /**
  * Renders a difficulty badge with appropriate styling

@@ -1,4 +1,7 @@
 // TableView.jsx
+import { PublishStatusBadge } from "./PublishToggle";
+import { ContentActionBar } from "./ActionButtons";
+import { DifficultyBadge } from "./ContentBadges";
 import {
   ChevronUp,
   ChevronDown,
@@ -7,9 +10,6 @@ import {
   FileText,
   BookOpen,
 } from "lucide-react";
-import { PublishStatusBadge } from "./PublishToggle";
-import { ContentActionBar } from "./ActionButtons";
-import { DifficultyBadge } from "./ContentBadges";
 
 const SortIcon = ({ field, sortConfig }) => {
   if (sortConfig.field !== field)

@@ -1,5 +1,5 @@
 // ActionButtons.jsx
-import { Edit, Copy, Trash2, Eye, EyeOff, MoreVertical } from "lucide-react";
+import { Edit, Copy, Trash2, Eye, EyeOff } from "lucide-react";
 
 /**
  * Standardized action buttons for content management.

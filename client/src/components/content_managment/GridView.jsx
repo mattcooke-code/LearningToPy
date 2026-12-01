@@ -1,5 +1,11 @@
 // GridView.jsx
 import {
+  PublishToggleButton,
+  EditButton,
+  ContentActionBar,
+} from "./ActionButtons";
+import { DifficultyBadge } from "./ContentBadges";
+import {
   Trophy,
   Hash,
   Zap,
@@ -8,12 +14,6 @@ import {
   BookOpen,
   FileText,
 } from "lucide-react";
-import {
-  PublishToggleButton,
-  EditButton,
-  ContentActionBar,
-} from "./ActionButtons";
-import { DifficultyBadge } from "./ContentBadges";
 
 const TYPE_ICONS = {
   lesson: FileText,

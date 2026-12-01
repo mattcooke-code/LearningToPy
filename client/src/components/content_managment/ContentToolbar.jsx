@@ -1,4 +1,7 @@
 // ContentToolbar.jsx
+import { useState } from "react";
+import { BulkActions } from "./BulkActions";
+import SearchableSelect from "../ui/SearchableSelect";
 import {
   Search,
   Plus,
@@ -8,9 +11,6 @@ import {
   Grid,
   Layers,
 } from "lucide-react";
-import { useState } from "react";
-import { BulkActions } from "./BulkActions";
-import { SearchableSelect } from "../ui";
 
 export const ContentToolbar = ({
   filters,
