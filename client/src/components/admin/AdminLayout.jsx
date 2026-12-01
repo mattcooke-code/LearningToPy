@@ -3,7 +3,8 @@ import { useState, useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import AdminSidebar from "./AdminSidebar";
-import { BackToTopButton, LoadingState } from "../ui";
+import BackToTopButton from "../ui/BackToTopButton";
+import LoadingState from "../ui/LoadingState";
 import { Menu } from "lucide-react";
 
 /**

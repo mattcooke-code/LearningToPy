@@ -1,13 +1,21 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from "react";
-import { useNotification } from "../../context";
-import { useAdminData, useAdminMutation } from "../../hooks";
-import {
-  XPAdjustmentModal,
-  ProgressOverrideModal,
-  UserDetailModal,
-  BadgeAwardModal,
-} from "../../modals";
-import { adminApiClient } from "../../services";
+// CONTEXT
+import { useNotification } from "../../context/NotificationContext";
+// HOOKS
+import { useAdminData } from "../../hooks/useAdminData";
+import { useAdminMutation } from "../../hooks/useAdminMutation";
+// COMPONENTS
+import UserTableFilters from "./UserTableFilters";
+import LoadingState from "../ui/LoadingState";
+import Pagination from "../ui/Pagination";
+// MODALS
+import BadgeAwardModal from "../../modals/BadgeAwardModal";
+import ProgressOverrideModal from "../../modals/ProgressOverrideModal";
+import UserDetailModal from "../../modals/UserDetailModal";
+import XPAdjustmentModal from "../../modals/XPAdjustmentModal";
+// SERVICES
+import { adminApiClient } from "../../services/api";
+// ICONS
 import {
   ChevronDown,
   ChevronUp,
@@ -22,8 +30,6 @@ import {
   Award,
   ShieldCheck as ShieldCheckIcon,
 } from "lucide-react";
-import { LoadingState, Pagination } from "../ui";
-import UserTableFilters from "./UserTableFilters";
 
 // HELPERs
 const INITIAL_FILTERS = {

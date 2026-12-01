@@ -1,10 +1,8 @@
 // ContentManagementTable.jsx
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { useNotification } from "../../context";
-import { LessonEditorModal, ModuleEditorModal } from "../../modals";
-import { useContentFilter, useConfirmActions } from "../../hooks";
-import { adminApiClient } from "../../services";
-import { calculateContentStats } from "../../utils";
+import { useNotification } from "../../context/NotificationContext";
+import { useConfirmActions } from "../../hooks/useConfirmActions";
+import { useContentFilter } from "../../hooks/useContentFilter";
 import {
   ContentStats,
   ContentToolbar,
@@ -13,6 +11,10 @@ import {
   GroupedView,
   TableView,
 } from "../content_managment";
+import LessonEditorModal from "../../modals/LessonEditorModal";
+import ModuleEditorModal from "../../modals/ModuleEditorModal";
+import { adminApiClient } from "../../services/api";
+import { calculateContentStats } from "../../utils/statsManagement";
 
 /**
  * Comprehensive content management interface for lessons and modules with filtering and bulk operations.

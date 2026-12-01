@@ -1,10 +1,10 @@
 // AdminSidebar.jsx
 import { useCallback } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { X, ShieldCheck, ChevronRight } from "lucide-react";
+import { useAdminData } from "../../hooks/useAdminData";
 import { ADMIN_MENU_ITEMS } from "../../constants/adminConstants";
-import { adminApiClient } from "../../services";
-import { useAdminData } from "../../hooks";
+import { adminApiClient } from "../../services/api";
+import { X, ShieldCheck, ChevronRight } from "lucide-react";
 
 // Custom hook for active path detection
 const useActivePath = (currentPath, menuPath, exact = false) => {

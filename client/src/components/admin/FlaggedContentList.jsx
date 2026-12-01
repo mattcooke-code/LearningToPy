@@ -1,17 +1,23 @@
+// FlaggedContentList
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { adminApiClient } from "../../services";
-import { useAdminData, useAdminMutation } from "../../hooks";
+// HOOKS & CONSTANTS
+import { useAdminData } from "../../hooks/useAdminData";
+import { useAdminMutation } from "../../hooks/useAdminMutation";
 import {
   getStatusConfig,
   getIssueTypeConfig,
 } from "../../constants/adminConstants";
-import { Pagination, LoadingState } from "../ui";
-import {
-  FlagResolutionModal,
-  LessonPreviewModal,
-  UserDetailModal,
-} from "../../modals";
+// COMPONENTS
+import LoadingState from "../ui/LoadingState";
+import Pagination from "../ui/Pagination";
+// MODALS
+import FlagResolutionModal from "../../modals/FlagResolutionModal";
+import LessonPreviewModal from "../../modals/LessonPreviewModal";
+import UserDetailModal from "../../modals/UserDetailModal";
+// SERVICES
+import { adminApiClient } from "../../services/api";
+// ICONS
 import {
   Flag,
   Search,
