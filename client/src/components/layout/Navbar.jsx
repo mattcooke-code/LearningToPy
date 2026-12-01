@@ -1,13 +1,14 @@
 import { memo, useState, useRef, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { useAuth, useTheme } from "../../context";
+import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 import {
   PYTHON_BLUE,
   PYTHON_DARK,
   PYTHON_LIGHT,
 } from "../../constants/themeConstants";
-import { shouldUseThemeColor } from "../../utils";
-import { ThemeToggle } from "../ui";
+import ThemeToggle from "../ui/ThemeToggle";
+import { shouldUseThemeColor } from "../../utils/colorUtilities";
 import {
   BookOpen,
   User,

@@ -1,6 +1,6 @@
 // src/components/layout/StickyNavbar.jsx
 import { Link } from "react-router-dom";
-import { useAuth } from "../../context";
+import { useAuth } from "../../context/AuthContext";
 import { Zap } from "lucide-react";
 
 const StickyNavbar = ({ isScrolled }) => {

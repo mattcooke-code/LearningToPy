@@ -1,7 +1,7 @@
 // AdminGuard.jsx
 import { Navigate } from "react-router-dom";
-import { useAuth } from "../../context";
-import { LoadingState } from "../ui";
+import { useAuth } from "../../context/AuthContext";
+import LoadingState from "../ui/LoadingState";
 
 /**
  * Route guard component that restricts access to admin-only routes.
