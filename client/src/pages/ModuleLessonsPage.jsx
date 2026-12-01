@@ -12,7 +12,7 @@ import BackToTopButton from "../components/ui/BackToTopButton";
 import ErrorState from "../components/ui/ErrorState";
 import LoadingState from "../components/ui/LoadingState";
 // SERVICES & UTILITIES
-import { apiClient } from "../services";
+import { apiClient } from "../services/api";
 import { getErrorMessage } from "../utils/getErrorMessage";
 import { calculateModuleLessonProgress } from "../utils/progressCalculations";
 
