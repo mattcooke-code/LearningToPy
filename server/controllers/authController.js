@@ -62,7 +62,7 @@ const login = catchAsync(async (req, res, next) => {
 });
 
 /**
- * @route   GET /api/auth/me
+ * @route   GET /api/auth/user
  * @desc    Fetch the authenticated user's profile.
  * @access  Private
  * @returns {200} { user }
