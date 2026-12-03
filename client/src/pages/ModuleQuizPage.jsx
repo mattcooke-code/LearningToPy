@@ -4,11 +4,12 @@ import { useParams, useNavigate } from "react-router-dom";
 // CONTEXT
 import { useNotification } from "../context/NotificationContext";
 import { useTheme } from "../context/ThemeContext";
-// COMPONENTS
+// COMPONENTS & MODALS
 import BackToTopButton from "../components/ui/BackToTopButton";
 import ErrorState from "../components/ui/ErrorState";
 import LoadingState from "../components/ui/LoadingState";
 import MarkdownRenderer from "../components/ui/MarkdownRenderer";
+import ReviewQuestionModal from "../modals/ReviewQuestionModal";
 // SERVICES & UTILITIES
 import { apiClient } from "../services/api";
 import { getUserLocalDate } from "../utils/dateUtils";
@@ -288,29 +289,6 @@ const ModuleQuizPage = () => {
     setSelectedReviewQuestion(questionResult);
   };
 
-  useEffect(() => {
-    const handleEscape = (e) => {
-      if (e.key === "Escape" && selectedReviewQuestion) {
-        closeReviewQuestion();
-      }
-    };
-
-    if (selectedReviewQuestion) {
-      document.addEventListener("keydown", handleEscape);
-      const modal = document.querySelector('role="dialog');
-      if (modal) modal.focus();
-    }
-
-    return () => {
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [selectedReviewQuestion]);
-
-  // Close review modal
-  const closeReviewQuestion = () => {
-    setSelectedReviewQuestion(null);
-  };
-
   // Loading/Error states
   if (loading) return <LoadingState message="Loading quiz..." />;
   if (error)
@@ -470,105 +448,12 @@ const ModuleQuizPage = () => {
         </div>
 
         {/* Review Modal */}
-        {selectedReviewQuestion && (
-          <div
-            className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50"
-            onClick={closeReviewQuestion}
-            role="dialog"
-            aria-modal="true"
-            tabIndex={-1}
-          >
-            <div
-              className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex justify-between items-start mb-4">
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-white">
-                  Question Review
-                </h3>
-                <button
-                  onClick={closeReviewQuestion}
-                  className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <div className="space-y-4">
-                {/* Question */}
-                <div>
-                  <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
-                    Question:
-                  </p>
-                  <div className="p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
-                    <MarkdownRenderer
-                      content={selectedReviewQuestion.question}
-                      moduleId={moduleId}
-                    />
-                  </div>
-                </div>
-
-                {/* User's Answer */}
-                <div>
-                  <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
-                    Your Answer:
-                  </p>
-                  <div
-                    className={`p-4 rounded-lg border-2 ${
-                      selectedReviewQuestion.isCorrect
-                        ? "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-800 dark:text-green-300"
-                        : "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-800 dark:text-red-300"
-                    }`}
-                  >
-                    {selectedReviewQuestion.options?.[
-                      selectedReviewQuestion.userAnswer
-                    ] ||
-                      `Option ${String.fromCharCode(65 + selectedReviewQuestion.userAnswer)}`}
-                  </div>
-                </div>
-
-                {/* Correct Answer */}
-                {!selectedReviewQuestion.isCorrect && (
-                  <div>
-                    <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
-                      Correct Answer:
-                    </p>
-                    <div className="p-4 bg-green-50 dark:bg-green-900/20 border-2 border-green-200 dark:border-green-800 rounded-lg text-green-800 dark:text-green-300">
-                      {selectedReviewQuestion.options?.[
-                        selectedReviewQuestion.correctAnswer
-                      ] ||
-                        `Option ${String.fromCharCode(65 + selectedReviewQuestion.correctAnswer)}`}
-                    </div>
-                  </div>
-                )}
-
-                {/* Explanation */}
-                {selectedReviewQuestion.explanation && (
-                  <div>
-                    <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
-                      Explanation:
-                    </p>
-                    <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-blue-800 dark:text-blue-300">
-                      <MarkdownRenderer
-                        content={selectedReviewQuestion.explanation}
-                        moduleId={moduleId}
-                      />
-                    </div>
-                  </div>
-                )}
-
-                <div className="mt-6 flex justify-end">
-                  <button
-                    onClick={closeReviewQuestion}
-                    className="px-4 py-2 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition"
-                  >
-                    Close
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+        <ReviewQuestionModal
+          isOpen={!!selectedReviewQuestion}
+          question={selectedReviewQuestion}
+          moduleId={moduleId}
+          onClose={() => setSelectedReviewQuestion(null)}
+        />
 
         <BackToTopButton />
       </div>
