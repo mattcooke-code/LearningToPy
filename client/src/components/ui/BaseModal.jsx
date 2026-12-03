@@ -51,6 +51,7 @@ import { X } from "lucide-react";
  * @param {boolean} [props.backdropBlur=false] - Applies backdrop blur effect to overlay
  * @param {string} [props.description] - Description text for aria-describedby
  * @param {string} [props.headingLevel="h2"] - Semantic heading level for title (h2, h3, etc.)
+ * @param {string} [props.variant="default"] - "default" | "lightbox".
  *
  * @returns {JSX.Element|null} Modal rendered via React Portal, or null when closed
  */
@@ -97,10 +98,13 @@ const BaseModal = ({
   backdropBlur = false,
   description,
   headingLevel: HeadingTag = "h2", // Default to h2 for modals (standalone context)
+  variant = "default",
 }) => {
   const modalRef = useRef(null);
   const lastFocusedElement = useRef(null);
   const descriptionId = description ? "modal-description" : undefined;
+
+  const isLightbox = variant === "lightbox";
 
   // Store last focused element
   useEffect(() => {
@@ -154,7 +158,7 @@ const BaseModal = ({
     }
   }, [isOpen, initialFocusRef]);
 
-  // Trap focus inside modal - UPDATED: re-query on every tab press
+  // Trap focus inside modal
   useEffect(() => {
     if (!isOpen) return;
 
@@ -193,17 +197,23 @@ const BaseModal = ({
 
   if (!isOpen) return null;
 
+  // Lightbox variant: transparent full-bleed panel, no chrome.
+  const panelClassName = isLightbox
+    ? `relative w-full h-full flex items-center justify-center outline-none ${className}`
+    : `relative transform overflow-hidden rounded-2xl bg-white dark:bg-gray-800 text-left shadow-xl transition-all sm:my-8 w-full ${SIZE_CLASSES[size]} ${className}`;
+
   const modalContent = (
     <>
       {/* Overlay */}
       {!hideOverlay && (
         <div
-          className={`fixed inset-0 z-9998 bg-gray-900 transition-opacity ${
-            backdropBlur ? "backdrop-blur-sm" : "bg-opacity-50"
-          }`}
+          className={`fixed inset-0 z-9998 transition-opacity ${
+            isLightbox
+              ? "bg-black/90"
+              : `bg-gray-900 ${backdropBlur ? "backdrop-blur-sm" : "bg-opacity-50"}`
+          } ${isLightbox && backdropBlur ? "backdrop-blur-sm" : ""}`}
           onClick={closeOnOverlayClick ? handleClose : undefined}
           onKeyDown={(e) => {
-            // Make overlay keyboard accessible
             if (closeOnOverlayClick && (e.key === "Enter" || e.key === " ")) {
               e.preventDefault();
               handleClose();
@@ -221,69 +231,78 @@ const BaseModal = ({
         className="fixed inset-0 z-9999 overflow-y-auto"
         role="dialog"
         aria-modal="true"
-        aria-labelledby={title ? "modal-title" : undefined}
-        aria-label={!title ? "Dialog" : undefined}
+        aria-labelledby={!isLightbox && title ? "modal-title" : undefined}
+        aria-label={
+          isLightbox ? title || "Image viewer" : !title ? "Dialog" : undefined
+        }
         aria-describedby={descriptionId}
       >
-        <div className="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
-          {/* Modal Panel */}
-          <div
-            ref={modalRef}
-            className={`relative transform overflow-hidden rounded-2xl bg-white dark:bg-gray-800 text-left shadow-xl transition-all sm:my-8 w-full ${SIZE_CLASSES[size]} ${className}`}
-            tabIndex={-1}
-          >
-            {/* Close Button in Corner (Optional) */}
-            {showCloseButton && closeButtonPosition === "corner" && (
-              <button
-                onClick={handleClose}
-                className="absolute right-4 top-4 z-10 p-2 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                aria-label="Close modal"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
-            )}
-
-            {/* Header */}
-            {(title ||
-              (showCloseButton && closeButtonPosition === "header")) && (
-              <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 px-6 py-4">
-                {title && (
-                  <HeadingTag
-                    id="modal-title"
-                    className="text-lg font-semibold text-gray-900 dark:text-white"
-                  >
-                    {title}
-                  </HeadingTag>
-                )}
-                {showCloseButton && closeButtonPosition === "header" && (
+        <div
+          className={
+            isLightbox
+              ? "flex h-full w-full items-center justify-center p-4"
+              : "flex min-h-full items-center justify-center p-4 text-center sm:p-0"
+          }
+        >
+          <div ref={modalRef} className={panelClassName} tabIndex={-1}>
+            {isLightbox ? (
+              children
+            ) : (
+              <>
+                {/* Close Button in Corner (Optional) */}
+                {showCloseButton && closeButtonPosition === "corner" && (
                   <button
                     onClick={handleClose}
-                    className="ml-auto p-2 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                    className="absolute right-4 top-4 z-10 p-2 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                     aria-label="Close modal"
                   >
                     <X className="h-5 w-5" aria-hidden="true" />
                   </button>
                 )}
-              </div>
-            )}
 
-            {/* Content */}
-            <div className="px-6 py-4 max-h-[70vh] overflow-y-auto">
-              {description && (
-                <p id="modal-description" className="sr-only">
-                  {description}
-                </p>
-              )}
-              {children}
-            </div>
+                {/* Header */}
+                {(title ||
+                  (showCloseButton && closeButtonPosition === "header")) && (
+                  <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 px-6 py-4">
+                    {title && (
+                      <HeadingTag
+                        id="modal-title"
+                        className="text-lg font-semibold text-gray-900 dark:text-white"
+                      >
+                        {title}
+                      </HeadingTag>
+                    )}
+                    {showCloseButton && closeButtonPosition === "header" && (
+                      <button
+                        onClick={handleClose}
+                        className="ml-auto p-2 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                        aria-label="Close modal"
+                      >
+                        <X className="h-5 w-5" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                )}
 
-            {/* Footer */}
-            {footer && (
-              <div
-                className={`flex ${FOOTER_ALIGN_CLASSES[footerAlign]} gap-3 border-t border-gray-200 dark:border-gray-700 px-6 py-4 bg-gray-50 dark:bg-gray-750 rounded-b-2xl`}
-              >
-                {footer}
-              </div>
+                {/* Content */}
+                <div className="px-6 py-4 max-h-[70vh] overflow-y-auto">
+                  {description && (
+                    <p id="modal-description" className="sr-only">
+                      {description}
+                    </p>
+                  )}
+                  {children}
+                </div>
+
+                {/* Footer */}
+                {footer && (
+                  <div
+                    className={`flex ${FOOTER_ALIGN_CLASSES[footerAlign]} gap-3 border-t border-gray-200 dark:border-gray-600 px-6 py-4 bg-gray-50 dark:bg-gray-700 rounded-b-2xl`}
+                  >
+                    {footer}
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>

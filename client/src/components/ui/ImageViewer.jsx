@@ -1,14 +1,48 @@
-// components/common/ImageViewer.jsx
+// components/ui/ImageViewer.jsx
 import { useState, useEffect, useRef } from "react";
+import BaseModal from "./BaseModal";
 
+// HOOK
+const useMediaQuery = (query) => {
+  const [matches, setMatches] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(query).matches,
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mql = window.matchMedia(query);
+    const handler = (e) => setMatches(e.matches);
+    setMatches(mql.matches);
+    mql.addEventListener("change", handler);
+    return () => mql.removeEventListener("change", handler);
+  }, [query]);
+
+  return matches;
+};
+
+/**
+ * Lightbox image viewer with zoom, rotate, and mobile landscape hints.
+ *
+ * Composes BaseModal (variant="lightbox") for focus trapping, Escape handling,
+ * backdrop-click-to-close, body-scroll lock, and focus restoration. Only the
+ * lightbox-specific content (image, controls, hints) lives here.
+ *
+ * @component
+ * @param {Object} props
+ * @param {string} props.src - Image source URL
+ * @param {string} props.alt - Alt text / caption
+ * @param {boolean} props.isOpen - Whether the lightbox is open
+ * @param {() => void} props.onClose - Called when the viewer should close
+ */
 const ImageViewer = ({ src, alt, isOpen, onClose }) => {
   const [zoom, setZoom] = useState(1);
   const [imageDimensions, setImageDimensions] = useState(null);
   const [isLandscape, setIsLandscape] = useState(false);
   const [showRotateHint, setShowRotateHint] = useState(false);
   const [userRotated, setUserRotated] = useState(false);
-  const imgRef = useRef(null);
   const hintTimerRef = useRef(null);
+
+  const isMobile = useMediaQuery("(max-width: 767px)");
 
   // Detect image orientation once loaded
   useEffect(() => {
@@ -18,8 +52,14 @@ const ImageViewer = ({ src, alt, isOpen, onClose }) => {
     const img = new Image();
     img.onload = () => {
       if (cancelled) return;
-      // ... existing logic, replace setTimeout with:
-      if (landscape && window.innerWidth < 768) {
+      const landscape = img.naturalWidth > img.naturalHeight;
+      setIsLandscape(landscape);
+      setImageDimensions({
+        width: img.naturalWidth,
+        height: img.naturalHeight,
+      });
+
+      if (landscape && isMobile) {
         setShowRotateHint(true);
         if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
         hintTimerRef.current = setTimeout(() => setShowRotateHint(false), 3000);
@@ -30,66 +70,49 @@ const ImageViewer = ({ src, alt, isOpen, onClose }) => {
     return () => {
       cancelled = true;
     };
-  }, [src, isOpen]);
+  }, [src, isOpen, isMobile]);
 
-  // Close on Escape key
+  // Cleanup hint timer on unmount
   useEffect(() => {
-    const handleEscape = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-
-    if (isOpen) {
-      document.addEventListener("keydown", handleEscape);
-      document.body.style.overflow = "hidden"; // Prevent background scroll
-    }
-
     return () => {
-      document.removeEventListener("keydown", handleEscape);
-      document.body.style.overflow = "";
+      if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
     };
-  }, [isOpen, onClose]);
+  }, []);
 
-  // Reset state on close
-  const handleClose = () => {
+  const resetTransientState = () => {
     if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
     setZoom(1);
     setUserRotated(false);
     setShowRotateHint(false);
+  };
+
+  const handleClose = () => {
+    resetTransientState();
     onClose();
   };
 
-  const zoomIn = (e) => {
-    e.stopPropagation();
-    setZoom((prev) => Math.min(prev + 0.5, 3));
-  };
-
-  const zoomOut = (e) => {
-    e.stopPropagation();
-    setZoom((prev) => Math.max(prev - 0.5, 0.5));
-  };
-
-  const resetZoom = (e) => {
-    e.stopPropagation();
-    setZoom(1);
-  };
-
-  const toggleRotation = (e) => {
-    e.stopPropagation();
-    setUserRotated((prev) => !prev);
-  };
+  const zoomIn = () => setZoom((prev) => Math.min(prev + 0.5, 3));
+  const zoomOut = () => setZoom((prev) => Math.max(prev - 0.5, 0.5));
+  const resetZoom = () => setZoom(1);
+  const toggleRotation = () => setUserRotated((prev) => !prev);
 
   if (!isOpen) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-100 flex items-center justify-center bg-black/90 backdrop-blur-sm"
-      onClick={handleClose}
+    <BaseModal
+      isOpen={isOpen}
+      onClose={handleClose}
+      variant="lightbox"
+      showCloseButton={false}
+      closeOnOverlayClick
+      backdropBlur
+      className="bg-transparent"
     >
       {/* Close button */}
       <button
         onClick={handleClose}
-        className="absolute top-4 right-4 text-white hover:text-white text-3xl z-110
-                   w-12 h-12 flex items-center justify-center rounded-full 
+        className="absolute top-4 right-4 text-white text-3xl z-110
+                   w-12 h-12 flex items-center justify-center rounded-full
                    bg-black/60 hover:bg-black/80 transition-colors
                    border border-white/20"
         aria-label="Close image viewer"
@@ -99,7 +122,6 @@ const ImageViewer = ({ src, alt, isOpen, onClose }) => {
 
       {/* Top controls */}
       <div className="absolute top-4 left-4 flex gap-2 z-110">
-        {/* Rotate button */}
         <button
           onClick={toggleRotation}
           className={`
@@ -134,9 +156,9 @@ const ImageViewer = ({ src, alt, isOpen, onClose }) => {
       {showRotateHint && (
         <div
           className="absolute top-20 left-1/2 -translate-x-1/2 z-110
-                        bg-white/95 text-gray-900 px-4 py-2.5 rounded-lg
-                        shadow-lg animate-bounce text-sm flex items-center gap-2
-                        whitespace-nowrap"
+                     bg-white/95 text-gray-900 px-4 py-2.5 rounded-lg
+                     shadow-lg animate-bounce text-sm flex items-center gap-2
+                     whitespace-nowrap"
         >
           <svg
             className="w-5 h-5 shrink-0"
@@ -162,7 +184,7 @@ const ImageViewer = ({ src, alt, isOpen, onClose }) => {
       <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-110">
         <button
           onClick={zoomOut}
-          className="w-10 h-10 bg-black/60 hover:bg-black/80 text-white rounded-full 
+          className="w-10 h-10 bg-black/60 hover:bg-black/80 text-white rounded-full
                      flex items-center justify-center text-lg border border-white/20
                      transition-colors"
           aria-label="Zoom out"
@@ -174,7 +196,7 @@ const ImageViewer = ({ src, alt, isOpen, onClose }) => {
         </span>
         <button
           onClick={zoomIn}
-          className="w-10 h-10 bg-black/60 hover:bg-black/80 text-white rounded-full 
+          className="w-10 h-10 bg-black/60 hover:bg-black/80 text-white rounded-full
                      flex items-center justify-center text-lg border border-white/20
                      transition-colors"
           aria-label="Zoom in"
@@ -184,7 +206,7 @@ const ImageViewer = ({ src, alt, isOpen, onClose }) => {
         {zoom !== 1 && (
           <button
             onClick={resetZoom}
-            className="px-4 py-2 bg-black/60 hover:bg-black/80 text-white rounded-full 
+            className="px-4 py-2 bg-black/60 hover:bg-black/80 text-white rounded-full
                        text-sm border border-white/20 transition-colors"
             aria-label="Reset zoom"
           >
@@ -202,7 +224,6 @@ const ImageViewer = ({ src, alt, isOpen, onClose }) => {
         `}
       >
         <img
-          ref={imgRef}
           src={src}
           alt={alt}
           className={`
@@ -216,9 +237,8 @@ const ImageViewer = ({ src, alt, isOpen, onClose }) => {
           `}
           style={{ transform: `scale(${zoom})` }}
           onClick={(e) => {
-            e.stopPropagation();
             // Double-click/tap to toggle rotation
-            if (e.detail === 2) toggleRotation(e);
+            if (e.detail === 2) toggleRotation();
           }}
           draggable={false}
         />
@@ -227,12 +247,12 @@ const ImageViewer = ({ src, alt, isOpen, onClose }) => {
       {/* Image caption */}
       {alt && (
         <div
-          className="absolute bottom-24 left-1/2 -translate-x-1/2 
-                        text-white/70 text-xs md:text-sm text-center px-4
-                        bg-black/60 rounded-lg py-1.5 max-w-[90vw]"
+          className="absolute bottom-24 left-1/2 -translate-x-1/2
+                     text-white/70 text-xs md:text-sm text-center px-4
+                     bg-black/60 rounded-lg py-1.5 max-w-[90vw]"
         >
           {alt}
-          {isLandscape && !userRotated && window.innerWidth < 768 && (
+          {isLandscape && !userRotated && isMobile && (
             <p className="text-white/40 text-xs mt-1">
               Double-tap image or tap Rotate button for better view
             </p>
@@ -243,14 +263,14 @@ const ImageViewer = ({ src, alt, isOpen, onClose }) => {
       {/* Image dimensions badge (desktop) */}
       {isLandscape && imageDimensions && (
         <div
-          className="absolute top-4 left-1/2 -translate-x-1/2 
-                        text-white/40 text-xs hidden md:block
-                        bg-black/40 px-2 py-0.5 rounded"
+          className="absolute top-4 left-1/2 -translate-x-1/2
+                     text-white/40 text-xs hidden md:block
+                     bg-black/40 px-2 py-0.5 rounded"
         >
           {imageDimensions.width} × {imageDimensions.height} • Landscape
         </div>
       )}
-    </div>
+    </BaseModal>
   );
 };
 
