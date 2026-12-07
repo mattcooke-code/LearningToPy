@@ -75,7 +75,7 @@ const UserSchema = new mongoose.Schema(
     },
     ageBracket: {
       type: String,
-      enum: ["13-15", "16-17", "18+"],
+      enum: ["13-15", "16-17", "18+"], // Frontend sync: see /client/src/constants/userConstants.js
       required: true,
       select: false,
     },

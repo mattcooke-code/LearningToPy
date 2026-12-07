@@ -1,7 +1,11 @@
 // Register.jsx
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import {
+  PROTECTED_AGE_BRACKETS,
+  VALID_AGE_BRACKETS,
+} from "../constants/userConstants";
 import LoadingState from "../components/ui/LoadingState";
 import Spinner from "../components/ui/Spinner";
 
@@ -121,7 +125,10 @@ const Register = () => {
   };
 
   const ageBracket = getAgeBracket(dateOfBirth);
-  const ageInfo = AGE_INFO_MAP[ageBracket] || null;
+
+  // Safety check: ensure the calculated bracket is one we actually support
+  const isValidBracket = ageBracket && VALID_AGE_BRACKETS.includes(ageBracket);
+  const ageInfo = isValidBracket ? AGE_INFO_MAP[ageBracket] : null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -392,23 +399,24 @@ const Register = () => {
           </div>
 
           {/* Parental Consent */}
-          {ageBracket === "13-15" && (
-            <div className="flex items-start space-x-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
-              <input
-                id="parentalConsent"
-                type="checkbox"
-                required
-                className="mt-1 h-4 w-4 text-python-blue focus:ring-python-blue border-gray-300 rounded"
-              />
-              <label
-                htmlFor="parentalConsent"
-                className="text-xs text-gray-600 dark:text-gray-300"
-              >
-                I confirm that I have discussed creating this account with a
-                parent or guardian...
-              </label>
-            </div>
-          )}
+          {isValidBracket &&
+            PROTECTED_AGE_BRACKETS.has(ageBracket)(
+              <div className="flex items-start space-x-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
+                <input
+                  id="parentalConsent"
+                  type="checkbox"
+                  required
+                  className="mt-1 h-4 w-4 text-python-blue focus:ring-python-blue border-gray-300 rounded"
+                />
+                <label
+                  htmlFor="parentalConsent"
+                  className="text-xs text-gray-600 dark:text-gray-300"
+                >
+                  I confirm that I have discussed creating this account with a
+                  parent or guardian...
+                </label>
+              </div>,
+            )}
 
           <button
             type="submit"
