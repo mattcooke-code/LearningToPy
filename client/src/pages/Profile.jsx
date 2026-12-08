@@ -1,5 +1,6 @@
 // Profile.jsx
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { useLocation } from "react-router-dom";
 // CONTEXT
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
@@ -38,14 +39,20 @@ const Profile = () => {
     triggerLeaderboardRefresh,
   } = useAuth();
   const { updateThemeFromCourseProgress } = useTheme();
+  const location = useLocation();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeAccountSection, setActiveAccountSection] = useState(null);
 
-  const { userProgress, earnedBadgeIds, loading, error } = useDashboardData(
+  const {
+    userProgress,
+    earnedBadgeIds = [],
+    loading,
+    error,
+  } = useDashboardData(
     user,
     isAuthenticated,
     authLoading,
-    window.location.pathname,
+    location.pathname,
     updateThemeFromCourseProgress,
   );
 
@@ -53,8 +60,6 @@ const Profile = () => {
     updateUser({ privacySettings: newPrivacySettings });
     triggerLeaderboardRefresh();
   };
-
-  const progressMap = useMemo(() => ({}), []);
 
   const openModal = () => setIsModalOpen(true);
   const closeModal = () => setIsModalOpen(false);
@@ -81,7 +86,7 @@ const Profile = () => {
   return (
     <div className="container mx-auto px-6 py-10">
       {/* Header Section */}
-      <div className="mb-10 rounded-3xl bg-linear-to-br bg-python-blue p-8 text-white shadow-lg dark:bg-python-dark">
+      <div className="mb-10 rounded-3xl  bg-python-blue p-8 text-white shadow-lg dark:bg-python-dark">
         <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
           <div className="w-full min-w-0">
             {" "}
@@ -167,19 +172,9 @@ const Profile = () => {
             </h3>
           </div>
 
-          {activeAccountSection === "password" ? (
+          {activeAccountSection ? (
             <AccountManagement
-              section="password"
-              onBack={() => setActiveAccountSection(null)}
-            />
-          ) : activeAccountSection === "export" ? (
-            <AccountManagement
-              section="export"
-              onBack={() => setActiveAccountSection(null)}
-            />
-          ) : activeAccountSection === "delete" ? (
-            <AccountManagement
-              section="delete"
+              section={activeAccountSection}
               onBack={() => setActiveAccountSection(null)}
             />
           ) : (
@@ -407,7 +402,6 @@ const Profile = () => {
         isOpen={isModalOpen}
         onClose={closeModal}
         earnedBadgeIds={earnedBadgeIds}
-        progressMap={progressMap}
       />
     </div>
   );
