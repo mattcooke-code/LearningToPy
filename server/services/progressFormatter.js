@@ -1,5 +1,6 @@
-// analytics.js
-const { calculateLevelFromModules } = require("../utils/levelUtils");
+// progressFormatter.js
+const courseConfig = require("../config/courseConfig");
+const levelUtils = require("../utils/levelUtils");
 
 /**
  * --- PERCENTAGE CALCULATORS ---
@@ -35,18 +36,20 @@ const calculateModuleLessonProgress = (
 
 /**
  * Formats a comprehensive progress object for the API response.
- * Now accepts pre-fetched completion data rather than reading from user arrays.
+ * Accepts pre-fetched completion data rather than relying solely on embedded user arrays.
  *
- * @param {Object} user - User object (requires _id, xp, username, streak, etc.)
- * @param {number} totalCourseLessons - Total curriculum lessons
- * @param {number} completedCurriculumCount - User's completed curriculum lessons
- * @param {Object} currentModuleData - Current module data
- * @param {Map} moduleOrderCache - Map of module ID to order number
- * @param {Object} [completionData] - Pre-fetched completion data (optional)
- * @param {Array}  [completionData.completedModules] - Array of completed module IDs (strings)
- * @param {Array}  [completionData.completedLessons] - Array of completed lesson IDs (strings)
- * @param {Array}  [completionData.lessonCompletions] - Full LessonCompletion documents
- * @param {Array}  [completionData.moduleCompletions] - Full ModuleCompletion documents
+ * @param {Object} user - User object (requires `_id`, `xp`, `username`, `streak`, etc.).
+ * @param {number} totalCourseLessons - Total published curriculum lessons.
+ * @param {number|null} [completedCurriculumCount=null] - Completed curriculum lesson count, or `null` to fall back to unique completed lessons.
+ * @param {Object|null} [currentModuleData=null] - Current active module summary data.
+ * @param {Map|null} [moduleOrderCache=null] - Map of module ID string to module `order`.
+ * @param {Object} [completionData={}] - Pre-fetched completion data.
+ * @param {Array<string>} [completionData.completedModules] - Completed module IDs.
+ * @param {Array<string>} [completionData.completedLessons] - Completed lesson IDs.
+ * @param {Array<Object>} [completionData.lessonCompletions] - Full `LessonCompletion` documents.
+ * @param {Array<Object>} [completionData.moduleCompletions] - Full `ModuleCompletion` documents.
+ * @param {number} [totalCurriculumModules=courseConfig.TOTAL_CURRICULUM_MODULES] - Total curriculum modules (excludes M0).
+ * @returns {Object} Formatted progress payload including `level`, `maxLevel`, `courseComplete`, `stats` (`modulesCompleted` raw vs. `curriculumModulesCompleted` curriculum-only), and `progress` percentages.
  */
 const formatProgressResponse = (
   user,
@@ -55,7 +58,13 @@ const formatProgressResponse = (
   currentModuleData = null,
   moduleOrderCache = null,
   completionData = {},
+  totalCurriculumModules = courseConfig.TOTAL_CURRICULUM_MODULES,
 ) => {
+  const maxModules = Math.max(
+    1,
+    totalCurriculumModules || courseConfig.TOTAL_CURRICULUM_MODULES,
+  );
+
   // Use provided completion data or fall back to user arrays (backward compat)
   const completedModules =
     completionData.completedModules || user.completedModules || [];
@@ -65,14 +74,18 @@ const formatProgressResponse = (
   // Calculate level based on completed modules (exclude M0)
   let currentLevel = 1;
   if (moduleOrderCache && completedModules.length > 0) {
-    currentLevel = calculateLevelFromModules(
+    currentLevel = levelUtils.calculateLevelFromModules(
       completedModules,
       moduleOrderCache,
+      maxModules,
     );
-  } else if (user.completedModulesCount !== undefined) {
-    currentLevel = Math.min(20, Math.max(1, user.completedModulesCount));
+  } else if (typeof user.completedModulesCount === "number") {
+    currentLevel = levelUtils.clampLevel(
+      user.completedModulesCount,
+      maxModules,
+    );
   } else if (user.level) {
-    currentLevel = user.level;
+    currentLevel = levelUtils.clampLevel(user.level, maxModules);
   }
 
   // Course progress
@@ -80,15 +93,32 @@ const formatProgressResponse = (
     ...new Set(completedLessons.map((id) => id?.toString())),
   ].filter(Boolean);
 
+  const uniqueModules = [
+    ...new Set(completedModules.map((id) => id?.toString())),
+  ].filter(Boolean);
+
   const curriculumCompletedCount =
     completedCurriculumCount !== null
       ? completedCurriculumCount
       : uniqueLessons.length;
 
+  const curriculumModuleIds = moduleOrderCache
+    ? levelUtils.getCompletedCurriculumModuleIds(
+        completedModules,
+        moduleOrderCache,
+      )
+    : [];
+
+  const curriculumModulesCompleted = curriculumModuleIds.length;
+
+  const courseComplete = curriculumModulesCompleted >= maxModules;
+
   const courseProgressPercentage = calculateProgress(
     curriculumCompletedCount,
     totalCourseLessons,
   );
+
+  const levelPercentage = calculateProgress(currentLevel, maxModules);
 
   // Calculate days active from pre-fetched data if available
   const daysActive =
@@ -104,20 +134,22 @@ const formatProgressResponse = (
     username: user.username,
     xp: user.xp,
     level: currentLevel,
-    maxLevel: 20,
+    maxLevel: maxModules,
+    courseComplete,
     streak: user.streak || 0,
     streakStatus: user.streakStatus || "ACTIVE",
     weeklyProgress: user.weeklyProgress || null,
     stats: {
       lessonsCompleted: uniqueLessons.length,
-      modulesCompleted: currentLevel,
+      modulesCompleted: uniqueModules.length,
+      curriculumModulesCompleted,
       totalLearningTime: user.totalLearningTime || 0,
       daysActive,
     },
     courseProgressPercentage,
     progress: {
       coursePercentage: courseProgressPercentage,
-      levelPercentage: (currentLevel / 20) * 100,
+      levelPercentage,
     },
     currentModule: currentModuleData,
     badges: user.badges || [],
@@ -245,7 +277,6 @@ module.exports = {
   calculateModuleLessonProgress,
   isModuleFinished,
   formatProgressResponse,
-  calculateLevelFromModules,
   getLessonCompletionCountByTag,
   hasCompletedChallengeGroup,
   calculateDaysActive,

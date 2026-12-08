@@ -23,7 +23,8 @@ const navigation = require("../utils/navigation");
 const generalUtils = require("../utils/generalUtils");
 const levelUtils = require("../utils/levelUtils");
 const quizHelpers = require("../utils/quizHelpers");
-// ---CONSTANTS---
+// ---CONFIG & CONSTANTS---
+const courseConfig = require("../config/courseConfig");
 const { XP, THRESHOLDS } = require("../constants/xpConstants");
 
 // +=============================================+
@@ -213,14 +214,6 @@ const buildQuizAnswerXpEntry = (lessonId, questionIndex, attempts) => ({
 });
 
 /**
- * Order of the final module: a 1-lesson capstone project with no module quiz.
- * It is the ONLY module that auto-completes (so the whole course can complete
- * when the capstone is submitted). Every other module completes by passing
- * its module quiz. M0 is an optional tutorial and never auto-completes.
- */
-const FINAL_MODULE_ORDER = 20;
-
-/**
  * Whether a MODULE has an end-of-module quiz.
  * Note: quizHelpers.hasQuiz() checks `lesson.quiz` (lesson-level quizzes) and
  * always returns false for a Module document - do not use it for modules.
@@ -235,10 +228,10 @@ const toXpLog = (breakdown, extraMeta = {}) =>
   breakdown.map((b) => ({ ...b, meta: { ...extraMeta, ...b.meta } }));
 
 /**
- * Helper: Check and record course completion for M20
+ * Helper: Check and record course completion for final module
  */
-const checkAndRecordCourseCompletion = async (user, userId, isM20) => {
-  if (!isM20) return { courseCompleted: false, hofEligibleAt: null };
+const checkAndRecordCourseCompletion = async (user, userId, isFinalModule) => {
+  if (!isFinalModule) return { courseCompleted: false, hofEligibleAt: null };
   const moduleCount = await ModuleCompletion.countDocuments({ userId });
   const hofDate = await recordCourseCompletion(user, moduleCount);
   return {
@@ -307,7 +300,7 @@ const fetchLessonsByModule = async (moduleIds) => {
  */
 const getCurriculumProgressStats = async (user, { Lesson, Module }) => {
   const curriculumModules = await Module.find({
-    order: { $gt: 0 },
+    order: { $gt: courseConfig.TUTORIAL_MODULE_ORDER },
     isPublished: true,
   }).select("_id");
 
@@ -344,11 +337,20 @@ const getCurriculumProgressStats = async (user, { Lesson, Module }) => {
  * Build the progress payload returned to the client after a completion event.
  */
 const buildProgressResponse = async (user, { Lesson, Module }) => {
-  const [{ totalCurriculumLessons, completedCurriculumCount }, completionData] =
-    await Promise.all([
-      getCurriculumProgressStats(user, { Lesson, Module }),
-      fetchUserCompletionData(user._id, { fullDocs: true }),
-    ]);
+  const [
+    { totalCurriculumLessons, completedCurriculumCount },
+    completionData,
+    totalCurriculumModules,
+    moduleOrderMap,
+  ] = await Promise.all([
+    getCurriculumProgressStats(user, { Lesson, Module }),
+    fetchUserCompletionData(user._id, { fullDocs: true }),
+    Module.countDocuments({
+      order: { $gt: courseConfig.TUTORIAL_MODULE_ORDER },
+      isPublished: true,
+    }),
+    levelUtils.getModuleOrderMap(),
+  ]);
 
   return progressFormatter.formatProgressResponse(
     user.toObject(),
@@ -356,12 +358,14 @@ const buildProgressResponse = async (user, { Lesson, Module }) => {
     completedCurriculumCount,
     null,
     null,
+    moduleOrderMap,
     {
       completedModules: completionData.completedModules,
       completedLessons: completionData.completedLessons,
       lessonCompletions: completionData.lessonCompletions,
       moduleCompletions: completionData.moduleCompletions,
     },
+    totalCurriculumModules,
   );
 };
 
@@ -372,7 +376,7 @@ const buildProgressResponse = async (user, { Lesson, Module }) => {
 /**
  * Processes the successful completion of a lesson, calculating earned XP (including exercise,
  * quiz, and project bonuses), recording history, updating streak counts, handling potential
- * auto-completions for final modules (like M20), and returning a progress response package.
+ * auto-completions for final modules, and returning a progress response package.
  *
  * @param {Object} user - The Mongoose user document of the student.
  * @param {Object} lesson - The Mongoose lesson document being completed.
@@ -488,7 +492,7 @@ const processLessonCompletion = async (user, lesson, submissionBody) => {
   // Only the final module auto-completes. All other modules must pass their
   // module quiz, which is what creates the ModuleCompletion (and unlocks the
   // next module).
-  if (moduleOrder === FINAL_MODULE_ORDER) {
+  if (moduleOrder === courseConfig.FINAL_MODULE_ORDER) {
     const moduleLessons = await Lesson.find({
       moduleId: lesson.moduleId,
       isPublished: true,
@@ -567,8 +571,8 @@ const processLessonCompletion = async (user, lesson, submissionBody) => {
       user.completedModulesCount = (user.completedModulesCount || 0) + 1;
 
       // Update User Level
-      if (autoCompleteModule.order > 0) {
-        user.level = Math.min(20, Math.max(1, autoCompleteModule.order));
+      if (autoCompleteModule.order > courseConfig.TUTORIAL_MODULE_ORDER) {
+        user.level = levelUtils.clampLevel(autoCompleteModule.order);
       }
 
       autoCompletedModule = true;
@@ -582,7 +586,10 @@ const processLessonCompletion = async (user, lesson, submissionBody) => {
     }
   }
 
-  if (autoCompletedModule && autoCompleteModule?.order === 20) {
+  if (
+    autoCompletedModule &&
+    autoCompleteModule?.order === courseConfig.FINAL_MODULE_ORDER
+  ) {
     const courseResult = await checkAndRecordCourseCompletion(
       user,
       userId,
@@ -608,7 +615,7 @@ const processLessonCompletion = async (user, lesson, submissionBody) => {
 /**
  * Processes the successful completion of a module after a student passes its module quiz,
  * creating the module completion record, awarding module completion XP, updating user level
- * and completion counts, and triggering course completion checks for M20.
+ * and completion counts, and triggering course completion checks for Final Module.
  *
  * @param {Object} user - The Mongoose user document of the student.
  * @param {Object} module - The Mongoose module document being completed.
@@ -637,7 +644,7 @@ const processModuleCompletion = async (user, module, quizResults = []) => {
     };
   }
 
-  const isM20 = module.order === 20;
+  const isFinalModule = module.order === courseConfig.FINAL_MODULE_ORDER;
 
   const { total: totalXP, breakdown } = xpService.calculateModuleCompletionXP({
     order: module.order,
@@ -653,8 +660,8 @@ const processModuleCompletion = async (user, module, quizResults = []) => {
   user.completedModulesCount = (user.completedModulesCount || 0) + 1;
 
   // Update User Level
-  if (module.order > 0) {
-    user.level = Math.min(20, Math.max(1, module.order));
+  if (module.order > courseConfig.TUTORIAL_MODULE_ORDER) {
+    user.level = levelUtils.clampLevel(module.order);
   }
 
   awardUserXp(user, totalXP);
@@ -668,11 +675,11 @@ const processModuleCompletion = async (user, module, quizResults = []) => {
     courseCompleted: false,
   };
 
-  if (isM20) {
+  if (isFinalModule) {
     const courseResult = await checkAndRecordCourseCompletion(
       user,
       userId,
-      isM20,
+      isFinalModule,
     );
     if (courseResult.courseCompleted) {
       result.courseCompleted = true;
@@ -721,7 +728,7 @@ const isLessonFullyCompleted = (
  * Handles a student's attempt on a lesson, evaluating exercise code submissions
  * or quiz answers, tracking completion state, and awarding incremental or completion XP.
  * If the lesson is fully satisfied, it triggers downstream processing like course
- * completions, auto-completing modules (e.g., M20), streak tracking, and badge evaluations.
+ * completions, auto-completing modules (e.g., isFinalModule), streak tracking, and badge evaluations.
  *
  * @param {string} userId - The ID of the student making the attempt.
  * @param {string} lessonId - The ID of the lesson being attempted.
@@ -1113,9 +1120,10 @@ const fixUserModuleProgress = async (userId) => {
       lessons,
     );
 
-    // M20 (Capstone) has no module quiz; all other modules require passing the quiz.
+    // Final Module (Capstone) has no module quiz; all other modules require passing the quiz.
     const isFinalModuleWithoutQuiz =
-      module.order === FINAL_MODULE_ORDER && !hasModuleQuiz(module);
+      module.order === courseConfig.FINAL_MODULE_ORDER &&
+      !hasModuleQuiz(module);
 
     const quizPassed = isFinalModuleWithoutQuiz
       ? true
@@ -1147,15 +1155,13 @@ const fixUserModuleProgress = async (userId) => {
         highestFixedOrder = Math.max(highestFixedOrder, module.order);
 
         // Update user level incrementally or keep track
-        if (module.order > 0) {
-          user.level = Math.max(
-            user.level || 1,
-            Math.min(20, Math.max(1, highestFixedOrder)),
-          );
+        if (module.order > courseConfig.TUTORIAL_MODULE_ORDER) {
+          const targetLevel = levelUtils.clampLevel(highestFixedOrder);
+          user.level = Math.max(user.level || 1, targetLevel);
         }
 
-        // If repairing M20, ensure the course completion record and HoF eligibility are triggered
-        if (module.order === FINAL_MODULE_ORDER) {
+        // If repairing Final Module, ensure the course completion record and HoF eligibility are triggered
+        if (module.order === courseConfig.FINAL_MODULE_ORDER) {
           await checkAndRecordCourseCompletion(user, userId, true);
         }
 
@@ -1221,7 +1227,7 @@ const getUserProgressSummary = async (userId) => {
   });
 
   for (const module of modules) {
-    if (module.order === 0) continue;
+    if (!courseConfig.isCurriculumModule(module.order)) continue;
     if (completedModuleIds.includes(module._id.toString())) continue;
 
     const lessons = lessonsByModule[module._id.toString()] || [];
@@ -1238,10 +1244,6 @@ const getUserProgressSummary = async (userId) => {
     break;
   }
 
-  if (!currentModuleData && completedModuleIds.length >= 20) {
-    currentModuleData = null;
-  }
-
   const userWithArrays = {
     ...user,
     completedLessons: completedLessonIds,
@@ -1253,10 +1255,15 @@ const getUserProgressSummary = async (userId) => {
   const { totalCurriculumLessons, completedCurriculumCount } =
     await getCurriculumProgressStats(userWithArrays, { Lesson, Module });
 
+  const curriculumModules = modules.filter((m) =>
+    courseConfig.isCurriculumModule(m.order),
+  );
+
   return {
     userWithArrays,
     totalCurriculumLessons,
     completedCurriculumCount,
+    totalCurriculumModules: curriculumModules.length,
     currentModuleData,
     moduleOrderMap,
   };

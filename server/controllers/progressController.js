@@ -36,6 +36,7 @@ const getCurrentProgress = catchAsync(async (req, res, next) => {
     userWithArrays,
     totalCurriculumLessons,
     completedCurriculumCount,
+    totalCurriculumModules,
     currentModuleData,
     moduleOrderMap,
   } = progressSummary;
@@ -50,6 +51,8 @@ const getCurrentProgress = catchAsync(async (req, res, next) => {
     completedCurriculumCount,
     currentModuleData,
     moduleOrderMap,
+    {},
+    totalCurriculumModules,
   );
 
   sendJsonResponse(res, 200, "Progress fetched", progressData);
