@@ -1,15 +1,17 @@
 // Dashboard.jsx
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
 // CONTEXT
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
-// HOOKS & DATA
+// HOOKS
 import { useCourseCompletion } from "../hooks/useCourseCompletion";
 import { useDashboardData } from "../hooks/useDashboardData";
 import { useHallOfFame } from "../hooks/useHallOfFame";
 import { useStreakNotifications } from "../hooks/useStreakNotifications";
+// DATA & CONSTANTS
 import { BADGES_BY_ID } from "../data/badges";
+import { PROTECTED_AGE_BRACKETS } from "../constants/userConstants";
 // COMPONENTS
 import BackToTopButton from "../components/ui/BackToTopButton";
 import ErrorState from "../components/ui/ErrorState";
@@ -27,17 +29,91 @@ import LeaderboardModal from "../modals/LeaderboardModal";
 // ICONS
 import { ArrowRight, BookOpen, CheckCircle } from "lucide-react";
 
+// `maxLevel` and `courseComplete` are supplied by /progress/current
+// (see formatProgressResponse on the server). The fallback is used only
+// for the brief window before the first fetch resolves, so it must carry
+// every field the render path reads.
 const FALLBACK_PROGRESS = {
   xp: 0,
   level: 1,
+  maxLevel: undefined, // unknown until server responds
+  courseComplete: false,
   streak: 0,
   courseProgressPercentage: 0,
   progress: {},
-  stats: { lessonsCompleted: 0, modulesCompleted: 0 },
+  stats: {
+    lessonsCompleted: 0,
+    modulesCompleted: 0,
+    curriculumModulesCompleted: 0,
+    daysActive: 0,
+  },
   badges: [],
   currentModule: null,
 };
 
+/**
+ * Dashboard — the authenticated learner's home page.
+ *
+ * Renders four regions, top to bottom:
+ *   1. Welcome header (username from AuthContext).
+ *   2. Progress overview: Hall of Fame snapshot (left), circular course
+ *      gauge (centre), competitive leaderboard slice (right). Under-16
+ *      users see a privacy notice instead of the leaderboard
+ *      (`PROTECTED_AGE_BRACKETS`).
+ *   3. Three stat cards: current level + lesson progress, JourneyCard
+ *      (learning → completion → HoF countdown), and XP/streak/days-active.
+ *   4. "Continue Learning" call-to-action, plus Recent Badges and a
+ *      Progress Overview summary.
+ *
+ * ## Data contract
+ *
+ * Primary progress payload comes from `useDashboardData`, which fetches
+ * `GET /progress/current`, `GET /progress/leaderboard/around-me`, and
+ * `GET /progress/achievements` in parallel. Only the `/progress/current`
+ * shape drives the numeric UI, and the fields this component reads from it
+ * are:
+ *
+ *   {
+ *     xp, level, maxLevel, courseComplete, courseProgressPercentage,
+ *     streak, streakStatus, weeklyProgress,
+ *     stats: {
+ *       lessonsCompleted,
+ *       modulesCompleted,            // raw, includes M0 if ever present
+ *       curriculumModulesCompleted,  // filtered, excludes M0 — use this for UI
+ *       daysActive,
+ *     },
+ *     currentModule: { order, title, lessonCount, lessonsCompleted } | null,
+ *     badges: string[],
+ *   }
+ *
+ * `maxLevel` is the server's total curriculum module count (currently 20,
+ * but treated as data, never as a literal). `courseComplete` is computed
+ * server-side as `curriculumModulesCompleted >= maxLevel`; do not re-derive
+ * it from `level` — `level` is clamped to `maxLevel` and would report
+ * completion for any user at cap.
+ *
+ * ## Loading & error states
+ *
+ * - Auth still resolving → `<LoadingState message="Verifying your identity…" />`
+ * - Not authenticated → inline "please log in" message
+ * - First dashboard fetch in flight → `<LoadingState message="Loading your dashboard…" />`
+ * - Fetch error → `<ErrorState onRetry={reload} />`
+ *
+ * `FALLBACK_PROGRESS` is rendered only during the brief window between
+ * auth resolution and the first `/progress/current` response. It must
+ * carry every field the render path reads (notably `maxLevel`,
+ * `courseComplete`, and `stats.curriculumModulesCompleted`) so template
+ * literals like `{curriculumModulesCompleted} / {maxLevel}` don't show
+ * `undefined`.
+ *
+ * ## Modals
+ *
+ * `HallOfFameModal` and `LeaderboardModal` are rendered unconditionally at
+ * the bottom and toggled by local state; they fetch their own data on open.
+ *
+ * @component
+ * @returns {JSX.Element} The dashboard page.
+ */
 const Dashboard = () => {
   const { user, loading: authLoading, isAuthenticated } = useAuth();
   const { updateThemeFromCourseProgress } = useTheme();
@@ -80,6 +156,13 @@ const Dashboard = () => {
     streak: user?.streak || 0,
   };
 
+  // Hook must be unconditional — call it before any early return
+  useStreakNotifications(
+    progressData.streak,
+    progressData.streakStatus,
+    progressData.weeklyProgress,
+  );
+
   // Show loading state while authentication is being verified
   if (authLoading) {
     return (
@@ -101,27 +184,29 @@ const Dashboard = () => {
     );
   }
 
-  const isCourseComplete = progressData.level >= 20;
+  // Server-computed: curriculumModulesCompleted >= maxLevel.
+  // Do NOT derive from `level` — level is clamped to maxLevel and would
+  // report completion for any user at cap, regardless of module count.
+  const isCourseComplete = progressData.courseComplete === true;
+  const maxLevel = progressData.maxLevel;
+  const curriculumModulesCompleted =
+    progressData.stats?.curriculumModulesCompleted ?? 0;
 
-  useStreakNotifications(
-    progressData.streak,
-    progressData.streakStatus,
-    progressData.weeklyProgress,
-  );
-
-  const recentBadges = (progressData.badges || [])
-    .filter(Boolean)
-    .slice(-3)
-    .reverse()
-    .map((badgeId) => {
-      const libraryBadge = BADGES_BY_ID[badgeId];
-      return {
-        id: badgeId,
-        name: libraryBadge?.name || badgeId,
-        description: libraryBadge?.description,
-        image: libraryBadge?.image,
-      };
-    });
+  const recentBadges = useMemo(() => {
+    return (progressData.badges || [])
+      .filter(Boolean)
+      .slice(-3)
+      .reverse()
+      .map((badgeId) => {
+        const libraryBadge = BADGES_BY_ID[badgeId];
+        return {
+          id: badgeId,
+          name: libraryBadge?.name || badgeId,
+          description: libraryBadge?.description,
+          image: libraryBadge?.image,
+        };
+      });
+  }, [progressData.badges]);
 
   if (fetchError) {
     return (
@@ -167,7 +252,7 @@ const Dashboard = () => {
           </h2>
           <div className="flex justify-center">
             {loading ? (
-              <Spinner size="large" />
+              <Spinner size="lg" />
             ) : (
               <ProgressGauge
                 progress={progressData.courseProgressPercentage}
@@ -188,9 +273,9 @@ const Dashboard = () => {
 
           {loading ? (
             <div className="flex justify-center py-8">
-              <Spinner size="medium" />
+              <Spinner size="md" />
             </div>
-          ) : user?.ageBracket === "13-15" ? (
+          ) : PROTECTED_AGE_BRACKETS.has(user?.ageBracket) ? (
             /* Under 16 Privacy Message */
             <div className="text-center py-2">
               <div className="text-4xl mb-3">🔒</div>
@@ -235,7 +320,7 @@ const Dashboard = () => {
               </p>
             </div>
           )}
-        </div>{" "}
+        </div>
       </div>
 
       {/* Progress Stats */}
@@ -251,13 +336,13 @@ const Dashboard = () => {
           <SegmentedLevelProgressBar
             currentLevel={progressData.level}
             currentModule={progressData.currentModule}
-            lessonsCompleted={progressData.currentModule?.lessonsCompleted || 0}
-            totalLessons={progressData.currentModule?.lessonCount || 0}
+            lessonsCompleted={progressData.currentModule?.lessonsCompleted ?? 0}
+            totalLessons={progressData.currentModule?.lessonCount ?? 0}
             showLabels={true}
           />
           <div className="text-center text-sm text-gray-500 dark:text-gray-400 mt-2">
-            {progressData.currentModule?.lessonsCompleted || 0} /{" "}
-            {progressData.currentModule?.lessonCount || 0} lessons in current
+            {progressData.currentModule?.lessonsCompleted ?? 0} /{" "}
+            {progressData.currentModule?.lessonCount ?? 0} lessons in current
             module
           </div>
         </div>
@@ -266,7 +351,8 @@ const Dashboard = () => {
         <JourneyCard
           completionData={completionData}
           loading={completionLoading}
-          modulesCompleted={progressData.stats?.modulesCompleted || 0}
+          modulesCompleted={curriculumModulesCompleted}
+          totalModules={maxLevel}
           onOptIn={optInToHoF}
           onViewHoF={() => setIsHallOfFameModalOpen(true)}
         />
@@ -275,9 +361,7 @@ const Dashboard = () => {
         <StatsCard
           xp={progressData.xp}
           streak={progressData.streak}
-          daysActive={
-            progressData.stats?.daysActive || user?.stats?.daysActive || 0
-          }
+          daysActive={progressData.stats?.daysActive ?? 0}
         />
       </div>
 
@@ -289,9 +373,9 @@ const Dashboard = () => {
               🎉 Congratulations, Python Master! 🎉
             </h2>
             <p className="text-gray-600 dark:text-gray-400 mb-6">
-              You've completed all 20 modules! Your Python journey is complete,
-              but there's always more to learn. Check out advanced topics or
-              help others on their journey.
+              You've completed all {maxLevel} modules! Your Python journey is
+              complete, but there's always more to learn. Check out advanced
+              topics or help others on their journey.
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               <Link
@@ -326,9 +410,12 @@ const Dashboard = () => {
               {progressData.currentModule.lessonCount} lessons completed
             </p>
 
-            {/* Next Module Preview */}
-            {!progressData.currentModule.isComplete &&
-              progressData.currentModule.order < 20 && (
+            {/* Next Module Preview.
+                `order < maxLevel` is correct because curriculum orders run
+                1..maxLevel with no gaps. If that ever changes, this guard
+                must become `order < FINAL_MODULE_ORDER`. */}
+            {maxLevel !== undefined &&
+              progressData.currentModule.order < maxLevel && (
                 <div className="mt-4 mb-6 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg border border-gray-200 dark:border-gray-600 max-w-md mx-auto">
                   <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">
                     After this module, you'll unlock:
@@ -435,7 +522,7 @@ const Dashboard = () => {
                 Lessons Completed
               </p>
               <p className="text-lg font-semibold text-python-blue dark:text-python-light">
-                {progressData.stats?.lessonsCompleted || 0}
+                {progressData.stats?.lessonsCompleted ?? 0}
               </p>
             </div>
             <div>
@@ -443,7 +530,8 @@ const Dashboard = () => {
                 Modules Completed
               </p>
               <p className="text-lg font-semibold text-python-blue dark:text-python-light">
-                {progressData.stats?.modulesCompleted || 0} / 20
+                {curriculumModulesCompleted}
+                {maxLevel !== undefined ? ` / ${maxLevel}` : ""}
               </p>
             </div>
             {!isCourseComplete && progressData.currentModule && (
@@ -477,7 +565,7 @@ const Dashboard = () => {
                   <p className="font-semibold">Course Complete!</p>
                 </div>
                 <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                  You've mastered all 20 modules. Great job!
+                  You've mastered all {maxLevel} modules. Great job!
                 </p>
               </div>
             )}
