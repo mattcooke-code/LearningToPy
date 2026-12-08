@@ -2,6 +2,7 @@
 const Module = require("../models/Module");
 const ModuleCompletion = require("../models/ModuleCompletion");
 const User = require("../models/User");
+const courseConfig = require("../config/courseConfig");
 
 // Cache for module order map to avoid repeated database queries
 let moduleOrderMapCache = null;
@@ -33,32 +34,85 @@ const getModuleOrderMap = async () => {
 };
 
 /**
- * Calculate a user's level based on completed modules.
+ * Clamp a numeric level into `[1, maxLevel]`.
  *
- * Excludes M0 (tutorial module, order = 0). Level = number of completed
- * regular modules, clamped to 1–20. If no moduleOrderMap is provided,
- * all completed modules are counted (fallback).
- *
- * @param   {Array}    completedModules - Array of completed module IDs (strings or ObjectIds)
- * @param   {Map}      [moduleOrderMap] - Map of moduleId → order (from getModuleOrderMap)
- * @returns {number}   Current level (1–20)
+ * @param {number} level - Candidate level value.
+ * @param {number} [maxLevel=courseConfig.TOTAL_CURRICULUM_MODULES] - Upper bound for clamping.
+ * @returns {number} Clamped level.
  */
-const calculateLevelFromModules = (completedModules, moduleOrderMap = null) => {
+const clampLevel = (
+  level,
+  maxLevel = courseConfig.TOTAL_CURRICULUM_MODULES,
+) => {
+  const numericLevel =
+    typeof level === "number" && !Number.isNaN(level) ? level : 1;
+  const safeMaxLevel = Math.max(
+    1,
+    maxLevel || courseConfig.TOTAL_CURRICULUM_MODULES,
+  );
+  return Math.min(safeMaxLevel, Math.max(1, numericLevel));
+};
+
+const getCompletedCurriculumModuleIds = (
+  completedModules,
+  moduleOrderMap = null,
+) => {
+  if (!Array.isArray(completedModules)) return [];
+
+  const uniqueModuleIds = [
+    ...new Set(completedModules.map((id) => id?.toString()).filter(Boolean)),
+  ];
+
+  if (!moduleOrderMap) return uniqueModuleIds;
+
+  return uniqueModuleIds.filter((moduleId) => {
+    const order = moduleOrderMap.get(moduleId);
+    return order !== undefined && order !== null
+      ? courseConfig.isCurriculumModule(order)
+      : true;
+  });
+};
+
+/**
+ * Calculate a user's level based on completed curriculum modules.
+ *
+ * Excludes M0 (tutorial module, order = 0). Level equals the number of completed
+ * curriculum modules, clamped to `1–maxLevel`. If no `moduleOrderMap` is provided,
+ * all completed modules are treated as curriculum modules (fallback).
+ *
+ * @param {Array} completedModules - Array of completed module IDs (strings or ObjectIds).
+ * @param {Map|null} [moduleOrderMap=null] - Map of module ID string to module `order`.
+ * @param {number} [maxLevel=courseConfig.TOTAL_CURRICULUM_MODULES] - Maximum allowed level.
+ * @returns {number} Calculated user level (`1–maxLevel`).
+ */
+const calculateLevelFromModules = (
+  completedModules,
+  moduleOrderMap = null,
+  maxLevel = courseConfig.TOTAL_CURRICULUM_MODULES,
+) => {
   if (!completedModules || !Array.isArray(completedModules)) {
     return 1;
   }
 
+  const safeMaxLevel = Math.max(
+    1,
+    maxLevel || courseConfig.TOTAL_CURRICULUM_MODULES,
+  );
+  const uniqueModuleIds = [
+    ...new Set(completedModules.map((id) => id?.toString()).filter(Boolean)),
+  ];
+
   // Count completed modules that are NOT tutorial (order > 0)
-  const completedRegularModules = completedModules.filter((moduleId) => {
-    const order = moduleOrderMap
-      ? moduleOrderMap.get(moduleId.toString())
-      : null;
-    // If we don't have the map, we can't determine order, so assume it's a regular module
+  const completedCurriculumModules = uniqueModuleIds.filter((moduleId) => {
+    const order = moduleOrderMap ? moduleOrderMap.get(moduleId) : null;
+    // If we don't have the map, we can't determine order, so assume it's a curriculum (non tutorial) module
     // (This is a fallback - ideally we always have the map)
-    return order !== undefined ? order > 0 : true;
+    return order !== undefined && order !== null
+      ? courseConfig.isCurriculumModule(order)
+      : true;
   });
 
-  return Math.min(20, Math.max(1, completedRegularModules.length));
+  return clampLevel(completedCurriculumModules.length, safeMaxLevel);
 };
 
 /**
@@ -135,9 +189,11 @@ const recalculateUserLevel = async (userId) => {
 
 module.exports = {
   getModuleOrderMap,
+  getCompletedCurriculumModuleIds,
   calculateLevelFromModules,
   calculateUserLevel,
   addLevelToUsers,
   getUserWithLevel,
   recalculateUserLevel,
+  clampLevel,
 };
