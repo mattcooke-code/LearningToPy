@@ -5,7 +5,7 @@ const mongoose = require("mongoose");
  * Records the moment a student completes the full curriculum (M1–M20).
  *
  * Created once per user, at the point processModuleCompletion detects
- * isM20 === true. All fields are calculated and stored at creation time
+ * isFinalModule === true. All fields are calculated and stored at creation time
  * so they remain accurate even after XpTransaction history expires (TTL: 365 days)
  * or future curriculum changes.
  *

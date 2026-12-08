@@ -1,4 +1,4 @@
-// server/config/moduleConfigs.js
+// server/config/moduleConfig.js
 const { getModuleRewardXp } = require("../services/xpService");
 
 /**
