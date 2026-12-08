@@ -24,6 +24,11 @@ const TOTAL_CURRICULUM_MODULES = CURRICULUM_MODULE_ORDERS.length;
  * @type {number|undefined}
  */
 const FINAL_MODULE_ORDER = CURRICULUM_MODULE_ORDERS.at(-1);
+if (FINAL_MODULE_ORDER === undefined) {
+  throw new Error(
+    "courseConfig: no curriculum modules found in MODULE_CONFIGS",
+  );
+}
 
 /**
  * Module order assigned to the optional tutorial module (M0).
