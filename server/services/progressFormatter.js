@@ -66,6 +66,7 @@ const formatProgressResponse = (
   );
 
   // Use provided completion data or fall back to user arrays (backward compat)
+  // Without a moduleOrderMap we cannot filter M0, so report 0 rather than guess. Callers that need courseComplete MUST pass the map.
   const completedModules =
     completionData.completedModules || user.completedModules || [];
   const completedLessons =
