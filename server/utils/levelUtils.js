@@ -94,10 +94,6 @@ const calculateLevelFromModules = (
     return 1;
   }
 
-  const safeMaxLevel = Math.max(
-    1,
-    maxLevel || courseConfig.TOTAL_CURRICULUM_MODULES,
-  );
   const uniqueModuleIds = [
     ...new Set(completedModules.map((id) => id?.toString()).filter(Boolean)),
   ];
@@ -112,7 +108,7 @@ const calculateLevelFromModules = (
       : true;
   });
 
-  return clampLevel(completedCurriculumModules.length, safeMaxLevel);
+  return clampLevel(completedCurriculumModules.length, maxLevel);
 };
 
 /**
@@ -174,7 +170,7 @@ const getUserWithLevel = async (user) => {
  * flow (e.g. admin overrides).
  *
  * @param {string} userId
- * @returns {Promise<number>} The new level (1–20)
+ * @returns {Promise<number>} The new level (1 – courseConfig.TOTAL_CURRICULUM_MODULES)
  */
 const recalculateUserLevel = async (userId) => {
   const completions = await ModuleCompletion.find({ userId })
