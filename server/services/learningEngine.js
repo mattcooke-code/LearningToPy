@@ -2,6 +2,7 @@
 // ─────────────── IMPORTS ──────────────────
 // ---MODELS---
 const CourseCompletion = require("../models/CourseCompletion");
+const ExerciseProgress = require("../models/ExerciseProgress");
 const Lesson = require("../models/Lesson");
 const Module = require("../models/Module");
 const LessonQuizProgress = require("../models/LessonQuizProgress");
@@ -18,6 +19,7 @@ const streakManager = require("./streakManager");
 const xpService = require("./xpService");
 // ---UTILITIES---
 const AppError = require("../utils/AppError");
+const dateUtils = require("../utils/dateUtils");
 const exerciseHelpers = require("../utils/exerciseHelpers");
 const navigation = require("../utils/navigation");
 const generalUtils = require("../utils/generalUtils");
@@ -293,6 +295,60 @@ const fetchLessonsByModule = async (moduleIds) => {
   });
 
   return lessonsByModule;
+};
+
+/**
+ * Count all lesson completions for the user since the start of the current
+ * UTC week (Monday 00:00:00 UTC), including tutorial/Module 0 lessons.
+ *
+ * @param {string|ObjectId} userId
+ * @returns {Promise<number>}
+ */
+const countLessonsCompletedThisWeek = async (userId) => {
+  const weekStart = dateUtils.getStartOfUtcWeek(new Date(), 1);
+
+  return LessonCompletion.countDocuments({
+    userId,
+    completedAt: { $gte: weekStart },
+  });
+};
+
+/**
+ * Calculate an overall average quiz score for display on Profile page
+ */
+const calculateAverageQuizScore = async (
+  userId,
+  { passedOnly = true } = {},
+) => {
+  const filtered = passedOnly ? { userId, passed: true } : { userId };
+  const quizAttempts = await QuizAttempt.find(filtered).select("score").lean();
+
+  if (quizAttempts.length === 0) return null;
+
+  const total = quizAttempts.reduce((sum, q) => sum + (q.score || 0), 0);
+  return Math.round(total / quizAttempts.length);
+};
+
+/**
+ * Record the number of optimal code solutions for Profile stats
+ */
+const countOptimalSolutions = async (userId) => {
+  return ExerciseProgress.countDocuments({
+    userId,
+    passed: true,
+    wasOptimal: true,
+  });
+};
+
+/**
+ * Record the number of exercise first-time passes for Profile stats
+ */
+const countFirstAttemptPasses = async (userId) => {
+  return ExerciseProgress.countDocuments({
+    userId,
+    passed: true,
+    firstAttemptedPassed: true,
+  });
 };
 
 /**
@@ -1203,6 +1259,18 @@ const getUserProgressSummary = async (userId) => {
   const completedLessonIds = completionData.completedLessons;
   const completedModuleIds = completionData.completedModules;
 
+  const [
+    averageQuizScore,
+    optimalSolutions,
+    firstAttemptPasses,
+    lessonsThisWeek,
+  ] = await Promise.all([
+    calculateAverageQuizScore(userId, { passedOnly: true }),
+    countOptimalSolutions(userId),
+    countFirstAttemptPasses(userId),
+    countLessonsCompletedThisWeek(userId),
+  ]);
+
   const modules = await Module.find({ isPublished: true })
     .select("_id order title")
     .sort("order")
@@ -1266,6 +1334,12 @@ const getUserProgressSummary = async (userId) => {
     totalCurriculumModules: curriculumModules.length,
     currentModuleData,
     moduleOrderMap,
+    trackingStats: {
+      averageQuizScore,
+      optimalSolutions,
+      firstAttemptPasses,
+      lessonsThisWeek,
+    },
   };
 };
 
