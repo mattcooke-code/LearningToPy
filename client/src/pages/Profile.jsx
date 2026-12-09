@@ -259,39 +259,35 @@ const Profile = () => {
           <div className="space-y-4">
             {[
               {
-                label: "Days Active",
-                value:
-                  userProgress?.stats?.daysActive ||
-                  user?.stats?.daysActive ||
-                  "0",
+                label: "Lessons This Week",
+                value: userProgress?.stats?.lessonsThisWeek ?? 0,
                 color: "text-blue-600 dark:text-blue-400",
                 icon: "📅",
               },
               {
-                label: "Avg. Score",
-                value: user?.stats?.averageScore
-                  ? `${user.stats.averageScore}%`
-                  : "N/A",
+                label: "Avg. Quiz Score",
+                value:
+                  userProgress?.stats?.averageQuizScore != null
+                    ? `${userProgress.stats.averageQuizScore}%`
+                    : "N/A",
                 color: "text-green-700 dark:text-green-400",
                 icon: "🎯",
               },
               {
-                label: "Completion Rate",
-                value: user?.stats?.completionRate
-                  ? `${user.stats.completionRate}%`
-                  : "N/A",
+                label: "Optimal Solutions",
+                value: userProgress?.stats?.optimalSolutions ?? 0,
                 color: "text-purple-600 dark:text-purple-400",
-                icon: "✅",
-              },
-              {
-                label: "Fast Completions",
-                value: user?.stats?.fastCompletions || "0",
-                color: "text-yellow-600 dark:text-yellow-400",
                 icon: "⚡",
               },
-            ].map((stat, index) => (
+              {
+                label: "First-Attempt Passes",
+                value: userProgress?.stats?.firstAttemptPasses ?? 0,
+                color: "text-yellow-600 dark:text-yellow-400",
+                icon: "✅",
+              },
+            ].map((stat) => (
               <div
-                key={index}
+                key={stat.label}
                 className="flex items-center justify-between rounded-lg bg-gray-50 dark:bg-gray-700/50 p-3"
               >
                 <div className="flex items-center space-x-3">
