@@ -51,7 +51,11 @@ const getCurrentProgress = catchAsync(async (req, res, next) => {
     completedCurriculumCount,
     currentModuleData,
     moduleOrderMap,
-    {},
+    {
+      completedModules: userWithArrays.completedModules,
+      completedLessons: userWithArrays.completedLessons,
+      trackingStats: progressSummary.trackingStats,
+    },
     totalCurriculumModules,
   );
 

@@ -146,6 +146,7 @@ const formatProgressResponse = (
       curriculumModulesCompleted,
       totalLearningTime: user.totalLearningTime || 0,
       daysActive,
+      ...(completionData.trackingStats || {}),
     },
     courseProgressPercentage,
     progress: {
