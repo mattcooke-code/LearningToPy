@@ -61,7 +61,7 @@ const recordExerciseAttempt = async (progress, attemptData) => {
     progress.usedHints = !!attemptData.usedHints;
     progress.wasOptimal = !!attemptData.wasOptimal;
     progress.elapsedSeconds = attemptData.elapsedSeconds ?? null;
-    progress.firstAttemptPassed = progress.attemptCount === 1;
+    progress.firstAttemptedPassed = progress.attemptCount === 1;
   }
 
   await progress.save();
