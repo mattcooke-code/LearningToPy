@@ -49,6 +49,25 @@ const isSameDay = (dateA, dateB) => {
 };
 
 /**
+ * Start (00:00:00.000 UTC) of the week containing `value`, anchored to
+ * `weekStartDay` (0 = Sunday, 1 = Monday, ..., 6 = Saturday).
+ *
+ * @param {Date|string|number} [value=new Date()] - Date value to inspect
+ * @param {number} [weekStartDay=1] - Day of week that starts the week
+ * @returns {Date|null} UTC midnight Date for the start of the week, or null if invalid
+ */
+const getStartOfUtcWeek = (value = new Date(), weekStartDay = 1) => {
+  const normalized = normalizeDate(value);
+  if (!normalized) return null;
+
+  const dayStartMs = startOfUtcDay(normalized);
+  const dayOfWeek = new Date(dayStartMs).getUTCDay();
+  const diffDays = (dayOfWeek - weekStartDay + 7) % 7;
+
+  return new Date(dayStartMs - diffDays * MS_PER_DAY);
+};
+
+/**
  * Get date string in YYYY-MM-DD format
  * @param {Date|string|number} date - Date to format
  * @returns {string|null} Formatted date string or null
@@ -63,6 +82,7 @@ module.exports = {
   MS_PER_DAY,
   normalizeDate,
   startOfUtcDay,
+  getStartOfUtcWeek,
   isSameDay,
   getDateKey,
 };

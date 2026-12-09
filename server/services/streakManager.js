@@ -48,12 +48,10 @@ const resolveLocalDateKey = (value) => {
  * @param {string} userLocalDateStr - Format: "YYYY-MM-DD"
  */
 const getWeekStart = (userLocalDateStr) => {
-  const d = new Date(userLocalDateStr + "T00:00:00Z");
-  const day = d.getUTCDay();
-  const diff = day === 0 ? 6 : day - STREAK_CONFIG.WEEK_START_DAY;
-  d.setUTCDate(d.getUTCDate() - diff);
-  d.setUTCHours(0, 0, 0, 0);
-  return d;
+  return dateUtils.getStartOfUtcWeek(
+    `${userLocalDateStr}T00:00:00Z`,
+    STREAK_CONFIG.WEEK_START_DAY,
+  );
 };
 
 /**
