@@ -1,72 +1,27 @@
+// /ui/SegmentedLevelProgressBar.jsx
 /**
- * A segmented progress bar showing course completion with level and lesson tracking.
+ * Segmented progress bar showing lesson progress within a module and overall
+ * course completion.
  *
- * This component displays progress through a 20-level course with individual lesson
- * tracking within each module. It uses color-coded segments to indicate progress
- * and handles both active course completion and finished course states.
+ * @param {Object} props
+ * @param {number} [props.currentLevel=1] - Current level (module) number.
+ * @param {number} [props.maxLevel] - Server-provided total number of modules/levels, used for completed state display.
+ * @param {boolean} [props.courseComplete=false] - Whether the course is marked complete by the server.
+ * @param {{ order: number, title: string }|null} [props.currentModule=null] - Active module metadata.
+ * @param {number} [props.lessonsCompleted=0] - Completed lessons in the active module.
+ * @param {number} [props.totalLessons=0] - Total lessons in the active module (defaults to 6 segments when `0`).
+ * @param {boolean} [props.showLabels=true] - Toggles header, footer, and segment number labels.
+ * @returns {JSX.Element}
  *
- * @component
  * @example
- * ```jsx
  * <SegmentedLevelProgressBar
  *   currentLevel={5}
- *   currentModule={{ order: 5, title: "Functions", lessonCount: 8, lessonsCompleted: 3 }}
+ *   maxLevel={12}
+ *   courseComplete={false}
+ *   currentModule={{ order: 5, title: "Functions" }}
  *   lessonsCompleted={3}
  *   totalLessons={8}
- *   showLabels={true}
  * />
- * ```
- *
- * @param {Object} props - Component props
- * @param {number} [props.currentLevel=1] - Current level number (1-20, representing completed modules)
- * @param {Object|null} [props.currentModule=null] - Current module information object
- * @param {number} props.currentModule.order - Module order number
- * @param {string} props.currentModule.title - Module display title
- * @param {number} props.currentModule.lessonCount - Total number of lessons in this module
- * @param {number} props.currentModule.lessonsCompleted - Number of lessons completed in this module
- * @param {number} [props.lessonsCompleted=0] - Number of lessons completed in current module
- * @param {number} [props.totalLessons=0] - Total number of lessons in current module
- * @param {boolean} [props.showLabels=true] - Whether to show header labels and footer information
- *
- * @returns {JSX.Element} A segmented progress bar with labels and color coding
- *
- * @progressLogic
- * - Course Complete (level 20+): Shows 20 purple segments with completion message
- * - Active Course: Shows segments equal to lesson count (minimum 6)
- * - Each segment represents one lesson within the current module
- * - Progress percentage calculated from completed lessons vs total lessons
- *
- * @colorScheme
- * Segment colors based on progress position:
- * - 0-25%: Red (#ef4444) - Beginning stages
- * - 25-45%: Orange (#f97316) - Early progress
- * - 45-65%: Yellow (#FFD700) - Mid progress
- * - 65-85%: Lime (#84cc16) - Advanced progress
- * - 85-100%: Green (#22c55e) - Near completion
- * - Course Complete: Purple (#800080) - Mastery achieved
- *
- * @visualFeatures
- * - Segmented bar with rounded corners and spacing
- * - Filled segments use color, empty segments show only borders
- * - Optional segment numbers (shown when ≤12 segments)
- * - Hover tooltips showing lesson/module information
- * - Smooth color transitions (300ms duration)
- *
- * @labelInformation
- * Header shows:
- * - Current level or "Course Complete" with celebration emoji
- * - Current module title and order (if active)
- * - Progress percentage and completion status
- *
- * Footer shows:
- * - Start/Finish color indicators
- * - Lesson count or mastery status
- * - Additional context information
- *
- * @responsiveBehavior
- * - Segment numbers hidden when >12 segments (crowding prevention)
- * - Labels can be toggled for compact display
- * - Maintains readability across different screen sizes
  */
 
 const getSegmentColor = (index, segmentCount, isCourseComplete) => {
@@ -81,15 +36,18 @@ const getSegmentColor = (index, segmentCount, isCourseComplete) => {
 
 const SegmentedLevelProgressBar = ({
   currentLevel = 1,
+  maxLevel,
+  courseComplete = false,
   currentModule = null,
   lessonsCompleted = 0,
   totalLessons = 0,
   showLabels = true,
 }) => {
-  const isCourseComplete = currentLevel >= 20;
+  // Completion comes from the server.
+  const isCourseComplete = courseComplete === true;
 
   const segmentCount = isCourseComplete
-    ? 20
+    ? (maxLevel ?? currentLevel)
     : totalLessons > 0
       ? totalLessons
       : 6;
@@ -180,7 +138,7 @@ const SegmentedLevelProgressBar = ({
 
           <div className="text-right font-medium text-gray-600 dark:text-gray-300">
             {isCourseComplete
-              ? "🏆 20/20 Modules Mastered"
+              ? `🏆 ${maxLevel}/${maxLevel} Modules Mastered`
               : `${lessonsCompleted} / ${totalLessons} Lessons`}
           </div>
         </div>

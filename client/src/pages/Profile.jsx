@@ -118,6 +118,8 @@ const Profile = () => {
           xp={userProgress?.xp || user?.xp || 0}
           streak={user?.streak || 0}
           currentModule={userProgress?.currentModule}
+          maxLevel={userProgress?.maxLevel}
+          courseComplete={userProgress?.courseComplete === true}
         />
 
         <PrivacySettings user={user} onUpdate={handlePrivacyUpdate} />

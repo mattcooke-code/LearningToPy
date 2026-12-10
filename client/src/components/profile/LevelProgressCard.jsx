@@ -16,6 +16,8 @@ const LevelProgressCard = ({
   xp = 0,
   streak = 0,
   currentModule = null,
+  maxLevel,
+  courseComplete = false,
 }) => (
   <div className="rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-md">
     <div className="mb-4 flex items-center space-x-2">
@@ -33,6 +35,8 @@ const LevelProgressCard = ({
       </div>
       <SegmentedLevelProgressBar
         currentLevel={level}
+        maxLevel={maxLevel}
+        courseComplete={courseComplete}
         currentModule={currentModule}
         lessonsCompleted={currentModule?.lessonsCompleted || 0}
         totalLessons={currentModule?.lessonCount || 0}

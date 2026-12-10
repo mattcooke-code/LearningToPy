@@ -326,6 +326,8 @@ const Dashboard = () => {
           </p>
           <SegmentedLevelProgressBar
             currentLevel={progressData.level}
+            maxLevel={maxLevel}
+            courseComplete={isCourseComplete}
             currentModule={progressData.currentModule}
             lessonsCompleted={progressData.currentModule?.lessonsCompleted ?? 0}
             totalLessons={progressData.currentModule?.lessonCount ?? 0}
