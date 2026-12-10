@@ -16,6 +16,8 @@ import { PROTECTED_AGE_BRACKETS } from "../constants/userConstants";
 import HallOfFameSnapshot from "../components/dashboard/HallOfFameSnapshot";
 import JourneyCard from "../components/dashboard/JourneyCard";
 import LeaderboardRow from "../components/dashboard/LeaderboardRow";
+import ProgressOverviewCard from "../components/dashboard/ProgressOverviewCard";
+import RecentBadgesCard from "../components/dashboard/RecentBadgesCard";
 import StatsCard from "../components/dashboard/StatsCard";
 import BackToTopButton from "../components/ui/BackToTopButton";
 import ErrorState from "../components/ui/ErrorState";
@@ -457,112 +459,17 @@ const Dashboard = () => {
 
       {/* Enhanced sections with real data */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
-          <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-4">
-            Recent Badges
-          </h3>
-          {recentBadges.length > 0 ? (
-            <div className="flex flex-col space-y-3">
-              {recentBadges.map((badge) => (
-                <div
-                  key={badge.id}
-                  className="flex items-center space-x-3 rounded-xl border border-yellow-200 dark:border-yellow-800 bg-yellow-50 dark:bg-yellow-900/20 px-3 py-2"
-                >
-                  <div className="h-12 w-12 overflow-hidden rounded-lg border border-yellow-200 dark:border-yellow-800 bg-yellow-100 dark:bg-yellow-900/30">
-                    {badge.image ? (
-                      <img
-                        src={badge.image}
-                        alt={badge.name}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center text-lg font-semibold text-yellow-600 dark:text-yellow-400">
-                        {badge.name.charAt(0)}
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-semibold text-yellow-800 dark:text-yellow-300">
-                      {badge.name}
-                    </p>
-                    {badge.description && (
-                      <p className="text-xs text-yellow-700 dark:text-yellow-400">
-                        {badge.description}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-gray-600 dark:text-gray-400">
-              No badges earned yet. Complete lessons to earn badges!
-            </p>
-          )}
-        </div>
+        <RecentBadgesCard badges={recentBadges} />
 
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
-          <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-4">
-            Progress Overview
-          </h3>
-          <div className="space-y-4">
-            <div>
-              <p className="text-gray-700 dark:text-gray-300">
-                Lessons Completed
-              </p>
-              <p className="text-lg font-semibold text-python-blue dark:text-python-light">
-                {progressData.stats?.lessonsCompleted ?? 0}
-              </p>
-            </div>
-            <div>
-              <p className="text-gray-700 dark:text-gray-300">
-                Modules Completed
-              </p>
-              <p className="text-lg font-semibold text-python-blue dark:text-python-light">
-                {curriculumModulesCompleted}
-                {maxLevel !== undefined ? ` / ${maxLevel}` : ""}
-              </p>
-            </div>
-            {!isCourseComplete && progressData.currentModule && (
-              <div className="pt-2 border-t border-gray-100 dark:border-gray-700">
-                <p className="text-gray-700 dark:text-gray-300 mb-1">Next Up</p>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="font-medium text-gray-800 dark:text-gray-200">
-                      Module {progressData.currentModule.order}
-                    </p>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                      {progressData.currentModule.title}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm font-medium text-green-700 dark:text-green-400">
-                      {progressData.currentModule.lessonsCompleted} /{" "}
-                      {progressData.currentModule.lessonCount} lessons
-                    </p>
-                    <p className="text-xs text-gray-600 dark:text-gray-300">
-                      Complete to level up!
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-            {isCourseComplete && (
-              <div className="pt-2 border-t border-gray-100 dark:border-gray-700">
-                <div className="flex items-center space-x-2 text-green-800 dark:text-green-400">
-                  <CheckCircle className="h-5 w-5" />
-                  <p className="font-semibold">Course Complete!</p>
-                </div>
-                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                  You've mastered all {maxLevel} modules. Great job!
-                </p>
-              </div>
-            )}
-          </div>
-          <BackToTopButton />
-        </div>
+        <ProgressOverviewCard
+          lessonsCompleted={progressData.stats?.lessonsCompleted ?? 0}
+          curriculumModulesCompleted={curriculumModulesCompleted}
+          maxLevel={maxLevel}
+          isCourseComplete={isCourseComplete}
+          currentModule={progressData.currentModule}
+        />
       </div>
-
+      <BackToTopButton />
       {/* Hall of Fame Modal */}
       <HallOfFameModal
         isOpen={isHallOfFameModalOpen}

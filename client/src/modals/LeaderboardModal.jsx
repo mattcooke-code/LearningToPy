@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNotification } from "../context/NotificationContext";
 import BaseModal from "../components/ui/BaseModal";
-import LeaderboardRow from "../components/ui/LeaderboardRow";
+import LeaderboardRow from "../components/dashboard/LeaderboardRow";
 import Spinner from "../components/ui/Spinner";
 import { apiClient } from "../services/api";
 import { getErrorMessage } from "../utils/getErrorMessage";
