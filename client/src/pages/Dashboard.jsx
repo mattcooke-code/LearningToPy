@@ -130,11 +130,11 @@ const Dashboard = () => {
     surroundingLeaderboard,
     loading,
     error: fetchError,
+    refetch,
   } = useDashboardData(
     user,
     isAuthenticated,
     authLoading,
-    location.pathname,
     updateThemeFromCourseProgress,
   );
 
@@ -200,9 +200,7 @@ const Dashboard = () => {
   );
 
   if (fetchError) {
-    return (
-      <ErrorState error={fetchError} onRetry={() => window.location.reload()} />
-    );
+    return <ErrorState error={fetchError} onRetry={refetch} />;
   }
 
   // Show loading state while fetching dashboard data for the first time

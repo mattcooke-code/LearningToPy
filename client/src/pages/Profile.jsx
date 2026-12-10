@@ -41,13 +41,14 @@ const Profile = () => {
   const {
     userProgress,
     earnedBadgeIds = [],
+    badgeProgressMap,
     loading,
-    error,
+    achievementsError,
+    refetch,
   } = useDashboardData(
     user,
     isAuthenticated,
     authLoading,
-    location.pathname,
     updateThemeFromCourseProgress,
   );
 
@@ -158,11 +159,14 @@ const Profile = () => {
           height="h-48"
           spinnerSize="md"
         />
-      ) : error ? (
+      ) : achievementsError ? (
         <div className="rounded-3xl border border-red-100 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-8 text-center shadow-sm">
           <p className="text-red-700 dark:text-red-400">
             We couldn&apos;t load your badge progress. Please try again shortly.
           </p>
+          <button onClick={refetch} className="mt-4 underline">
+            Retry
+          </button>
         </div>
       ) : earnedBadgeIds.length === 0 ? (
         <div className="rounded-3xl p-8 text-center shadow-sm bg-python-yellow dark:bg-yellow-900/30">
@@ -223,6 +227,7 @@ const Profile = () => {
         isOpen={isModalOpen}
         onClose={closeModal}
         earnedBadgeIds={earnedBadgeIds}
+        progressMap={badgeProgressMap}
       />
     </div>
   );
