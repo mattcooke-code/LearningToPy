@@ -13,16 +13,16 @@ import { useStreakNotifications } from "../hooks/useStreakNotifications";
 import { mapBadgeIds } from "../utils/badgeUtils";
 import { PROTECTED_AGE_BRACKETS } from "../constants/userConstants";
 // COMPONENTS
+import HallOfFameSnapshot from "../components/dashboard/HallOfFameSnapshot";
+import JourneyCard from "../components/dashboard/JourneyCard";
+import LeaderboardRow from "../components/dashboard/LeaderboardRow";
+import StatsCard from "../components/dashboard/StatsCard";
 import BackToTopButton from "../components/ui/BackToTopButton";
 import ErrorState from "../components/ui/ErrorState";
-import HallOfFameSnapshot from "../components/ui/HallOfFameSnapshot";
-import JourneyCard from "../components/ui/JourneyCard";
-import LeaderboardRow from "../components/ui/LeaderboardRow";
 import LoadingState from "../components/ui/LoadingState";
 import ProgressGauge from "../components/ui/ProgressGauge";
 import SegmentedLevelProgressBar from "../components/ui/SegmentedLevelProgressBar";
 import Spinner from "../components/ui/Spinner";
-import StatsCard from "../components/ui/StatsCard";
 // MODALS
 import HallOfFameModal from "../modals/HallOfFameModal";
 import LeaderboardModal from "../modals/LeaderboardModal";
