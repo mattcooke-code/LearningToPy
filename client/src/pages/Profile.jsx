@@ -4,30 +4,25 @@ import { useLocation } from "react-router-dom";
 // CONTEXT
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
-// HOOKS & DATA
+// HOOKS, MODALS, & DATA
 import { useDashboardData } from "../hooks/useDashboardData";
-import { BADGES_BY_ID } from "../data/badges";
+import BadgeModal from "../modals/BadgeModal";
+import { getBadgeMetadata } from "../utils/badgeUtils";
 // COMPONENTS
+import AccountManagementCard from "../components/profile/AccountManagementCard";
+import LearningStatsCard from "../components/profile/LearningStatsCard";
+import LevelProgressCard from "../components/profile/LevelProgressCard";
+import PrivacySettings from "../components/settings/PrivacySettings";
 import BackToTopButton from "../components/ui/BackToTopButton";
 import LoadingState from "../components/ui/LoadingState";
-import SegmentedLevelProgressBar from "../components/ui/SegmentedLevelProgressBar";
-import BadgeModal from "../modals/BadgeModal";
-import AccountManagement from "../components/settings/AccountManagement";
-import PrivacySettings from "../components/settings/PrivacySettings";
 // ICONS
-import {
-  Award,
-  Settings,
-  Shield,
-  Sparkles,
-  Target,
-  TrendingUp,
-} from "lucide-react";
+import { Award, Sparkles } from "lucide-react";
 
 /**
  * @fileoverview
- * Comprehensive user profile page displaying learning progress, achievements,
- * badges, privacy settings, and account management.
+ * Authenticated user profile page — a composition root for a 2×2 stat grid,
+ * a badge collection, and a badge detail modal. All visual work is delegated
+ * to components/profile/* and components/settings/*.
  */
 
 const Profile = () => {
@@ -83,13 +78,14 @@ const Profile = () => {
     );
   }
 
+  const stats = userProgress?.stats ?? {};
+
   return (
     <div className="container mx-auto px-6 py-10">
-      {/* Header Section */}
-      <div className="mb-10 rounded-3xl  bg-python-blue p-8 text-white shadow-lg dark:bg-python-dark">
+      {/* Header */}
+      <div className="mb-10 rounded-3xl bg-python-blue p-8 text-white shadow-lg dark:bg-python-dark">
         <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
           <div className="w-full min-w-0">
-            {" "}
             <p className="text-sm uppercase tracking-[0.4em] text-white/80">
               Profile
             </p>
@@ -115,197 +111,31 @@ const Profile = () => {
         </div>
       </div>
 
-      {/* Progress Stats Section — now 2×2 grid */}
+      {/* 2×2 stat grid */}
       <div className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-2">
-        {/* 1. Level Progress Card */}
-        <div className="rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-md">
-          <div className="mb-4 flex items-center space-x-2">
-            <Target className="h-5 w-5 text-theme" />
-            <h2 className="text-lg font-semibold text-gray-800 dark:text-white ">
-              Level Progress
-            </h2>
-          </div>
-          <div className="space-y-4">
-            <div className="text-center">
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                Current Level
-              </p>
-              <p className="text-5xl font-bold text-theme ">
-                {userProgress?.level || user?.level || 1}
-              </p>
-            </div>
-            <SegmentedLevelProgressBar
-              currentLevel={userProgress?.level || 1}
-              currentModule={userProgress?.currentModule}
-              lessonsCompleted={
-                userProgress?.currentModule?.lessonsCompleted || 0
-              }
-              totalLessons={userProgress?.currentModule?.lessonCount || 0}
-              showLabels={true}
-            />
-            <div className="flex justify-between text-sm text-gray-600 dark:text-gray-400">
-              <div className="text-center">
-                <p className="font-medium">Total XP</p>
-                <p className="text-lg font-bold text-python-blue dark:text-python-yellow">
-                  {userProgress?.xp || user?.xp || 0}
-                </p>
-              </div>
-              <div className="text-center">
-                <p className="font-medium">Current Streak</p>
-                <p className="text-lg font-bold text-green-700 dark:text-green-400">
-                  {user?.streak || 0} days
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <LevelProgressCard
+          level={userProgress?.level || user?.level || 1}
+          xp={userProgress?.xp || user?.xp || 0}
+          streak={user?.streak || 0}
+          currentModule={userProgress?.currentModule}
+        />
 
-        {/* 2. Privacy Settings Card */}
         <PrivacySettings user={user} onUpdate={handlePrivacyUpdate} />
 
-        {/* 3. Account Management Card */}
-        <div className="rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-md">
-          <div className="mb-4 flex items-center space-x-2">
-            <Shield className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-            <h3 className="text-lg font-semibold text-gray-800 dark:text-white">
-              Account Management
-            </h3>
-          </div>
+        <AccountManagementCard
+          activeSection={activeAccountSection}
+          onSectionChange={setActiveAccountSection}
+        />
 
-          {activeAccountSection ? (
-            <AccountManagement
-              section={activeAccountSection}
-              onBack={() => setActiveAccountSection(null)}
-            />
-          ) : (
-            <div className="space-y-3">
-              <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
-                Manage your account security and data
-              </p>
-
-              <button
-                onClick={() => setActiveAccountSection("password")}
-                className="w-full flex items-center justify-between rounded-lg 
-                           bg-gray-50 dark:bg-gray-700/50 p-4 
-                           hover:bg-gray-100 dark:hover:bg-gray-700 
-                           transition-colors text-left"
-              >
-                <div className="flex items-center space-x-3">
-                  <span className="text-xl">🔒</span>
-                  <div>
-                    <p className="font-medium text-gray-800 dark:text-white">
-                      Change Password
-                    </p>
-                    <p className="text-sm text-gray-600 dark:text-gray-300">
-                      Update your account password
-                    </p>
-                  </div>
-                </div>
-                <Settings className="h-5 w-5 text-gray-400" />
-              </button>
-              <button
-                onClick={() => setActiveAccountSection("export")}
-                className="w-full flex items-center justify-between rounded-lg 
-             bg-gray-50 dark:bg-gray-700/50 p-4 
-             hover:bg-gray-100 dark:hover:bg-gray-700 
-             transition-colors text-left"
-              >
-                <div className="flex items-center space-x-3">
-                  <span className="text-xl">📦</span>
-                  <div>
-                    <p className="font-medium text-gray-800 dark:text-white">
-                      Export My Data
-                    </p>
-                    <p className="text-sm text-gray-600 dark:text-gray-300">
-                      Download all your data as JSON
-                    </p>
-                  </div>
-                </div>
-                <Settings className="h-5 w-5 text-gray-400" />
-              </button>
-              <button
-                onClick={() => setActiveAccountSection("delete")}
-                className="w-full flex items-center justify-between rounded-lg 
-                           bg-red-50 dark:bg-red-900/20 p-4 
-                           hover:bg-red-100 dark:hover:bg-red-900/30 
-                           transition-colors text-left border border-red-200 
-                           dark:border-red-800"
-              >
-                <div className="flex items-center space-x-3">
-                  <span className="text-xl">⚠️</span>
-                  <div>
-                    <p className="font-medium text-red-700 dark:text-red-400">
-                      Delete Account
-                    </p>
-                    <p className="text-sm text-red-700 dark:text-red-300">
-                      Permanently remove your account and data
-                    </p>
-                  </div>
-                </div>
-                <Settings className="h-5 w-5 text-red-400" />
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* 4. Learning Stats Card */}
-        <div className="rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-md">
-          <div className="mb-4 flex items-center space-x-2">
-            <TrendingUp className="h-5 w-5 text-python-blue dark:text-python-blue" />
-            <h2 className="text-lg font-semibold text-gray-800 dark:text-white">
-              Learning Stats
-            </h2>
-          </div>
-          <div className="space-y-4">
-            {[
-              {
-                label: "Lessons This Week",
-                value: userProgress?.stats?.lessonsThisWeek ?? 0,
-                color: "text-blue-600 dark:text-blue-400",
-                icon: "📅",
-              },
-              {
-                label: "Avg. Quiz Score",
-                value:
-                  userProgress?.stats?.averageQuizScore != null
-                    ? `${userProgress.stats.averageQuizScore}%`
-                    : "N/A",
-                color: "text-green-700 dark:text-green-400",
-                icon: "🎯",
-              },
-              {
-                label: "Optimal Solutions",
-                value: userProgress?.stats?.optimalSolutions ?? 0,
-                color: "text-purple-600 dark:text-purple-400",
-                icon: "⚡",
-              },
-              {
-                label: "First-Attempt Passes",
-                value: userProgress?.stats?.firstAttemptPasses ?? 0,
-                color: "text-yellow-600 dark:text-yellow-400",
-                icon: "✅",
-              },
-            ].map((stat) => (
-              <div
-                key={stat.label}
-                className="flex items-center justify-between rounded-lg bg-gray-50 dark:bg-gray-700/50 p-3"
-              >
-                <div className="flex items-center space-x-3">
-                  <span className="text-xl">{stat.icon}</span>
-                  <span className="font-medium text-gray-700 dark:text-gray-300">
-                    {stat.label}
-                  </span>
-                </div>
-                <span className={`text-lg font-bold ${stat.color}`}>
-                  {stat.value}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
+        <LearningStatsCard
+          lessonsThisWeek={stats.lessonsThisWeek ?? 0}
+          averageQuizScore={stats.averageQuizScore ?? null}
+          optimalSolutions={stats.optimalSolutions ?? 0}
+          firstAttemptPasses={stats.firstAttemptPasses ?? 0}
+        />
       </div>
 
-      {/* Badge Collection */}
+      {/* Badge Collection header */}
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
           Your Badge Collection
@@ -319,7 +149,7 @@ const Profile = () => {
         </button>
       </div>
 
-      {/* Badge Collection Content */}
+      {/* Badge Collection content */}
       {loading ? (
         <LoadingState
           message="Loading your badges..."
@@ -329,7 +159,7 @@ const Profile = () => {
       ) : error ? (
         <div className="rounded-3xl border border-red-100 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-8 text-center shadow-sm">
           <p className="text-red-700 dark:text-red-400">
-            We couldn't load your badge progress. Please try again shortly.
+            We couldn&apos;t load your badge progress. Please try again shortly.
           </p>
         </div>
       ) : earnedBadgeIds.length === 0 ? (
@@ -345,9 +175,7 @@ const Profile = () => {
       ) : (
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
           {earnedBadgeIds.map((badgeId) => {
-            const badge = BADGES_BY_ID[badgeId];
-            const badgeName = badge?.name || badgeId;
-            const badgeImage = badge?.image;
+            const badge = getBadgeMetadata(badgeId);
 
             return (
               <div
@@ -357,25 +185,20 @@ const Profile = () => {
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => e.key === "Enter" && openModal()}
-                aria-label={`View details for ${badgeName} badge`}
+                aria-label={`View details for ${badge.name} badge`}
               >
-                {badgeImage ? (
+                {badge.image ? (
                   <img
-                    src={badgeImage}
-                    alt={badgeName}
+                    src={badge.image}
+                    alt={badge.name}
                     className="h-full w-full rounded-lg object-cover"
                     loading="lazy"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center rounded-lg bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 text-lg font-semibold">
-                    {badgeName.charAt(0)}
+                    {badge.name.charAt(0)}
                   </div>
                 )}
-                <span className="absolute inset-0 flex items-center justify-center rounded-xl bg-green-900/0 opacity-0 transition group-hover:bg-green-900/10 dark:group-hover:bg-green-500/10 group-hover:opacity-100">
-                  <span className="text-xs font-medium text-green-700 dark:text-green-400 opacity-0 group-hover:opacity-100 transition">
-                    ✓
-                  </span>
-                </span>
               </div>
             );
           })}

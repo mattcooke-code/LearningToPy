@@ -10,7 +10,7 @@ import { useDashboardData } from "../hooks/useDashboardData";
 import { useHallOfFame } from "../hooks/useHallOfFame";
 import { useStreakNotifications } from "../hooks/useStreakNotifications";
 // DATA & CONSTANTS
-import { BADGES_BY_ID } from "../data/badges";
+import { mapBadgeIds } from "../utils/badgeUtils";
 import { PROTECTED_AGE_BRACKETS } from "../constants/userConstants";
 // COMPONENTS
 import BackToTopButton from "../components/ui/BackToTopButton";
@@ -192,21 +192,10 @@ const Dashboard = () => {
   const curriculumModulesCompleted =
     progressData.stats?.curriculumModulesCompleted ?? 0;
 
-  const recentBadges = useMemo(() => {
-    return (progressData.badges || [])
-      .filter(Boolean)
-      .slice(-3)
-      .reverse()
-      .map((badgeId) => {
-        const libraryBadge = BADGES_BY_ID[badgeId];
-        return {
-          id: badgeId,
-          name: libraryBadge?.name || badgeId,
-          description: libraryBadge?.description,
-          image: libraryBadge?.image,
-        };
-      });
-  }, [progressData.badges]);
+  const recentBadges = useMemo(
+    () => mapBadgeIds(progressData.badges).slice(-3).reverse(),
+    [progressData.badges],
+  );
 
   if (fetchError) {
     return (
