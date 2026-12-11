@@ -1,5 +1,6 @@
 /* Import Tailwind v4 */
 @import "tailwindcss";
+@import "tw-animate-css";
 
 /* Custom theme configuration */
 @theme {
