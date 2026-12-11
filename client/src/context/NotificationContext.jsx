@@ -26,6 +26,7 @@ import {
   useCallback,
   useMemo,
   useRef,
+  useEffect,
 } from "react";
 import BaseModal from "../components/ui/BaseModal";
 
@@ -43,6 +44,13 @@ const NotificationContext = createContext();
 // ---------------------------------------------------------------------------
 // Internal Components
 // ---------------------------------------------------------------------------
+
+// Fallback for environments where crypto.randomUUID is unavailable
+// (insecure contexts like http://192.168.x.x, Safari < 15.4).
+const generateId = () =>
+  typeof crypto !== "undefined" && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 /**
  * Individual toast notification bar.
@@ -75,7 +83,7 @@ const Toast = ({ id, message, type, onClose }) => {
   return (
     <div
       role={role}
-      className={`flex items-center justify-between p-4 mb-2 rounded-lg border-l-4 shadow-lg transform transition-all duration-300 animate-in slide-in-from-bottom-8 ${typeStyles[type]} min-w-300px max-w-md`}
+      className={`flex items-center justify-between p-4 mb-2 rounded-lg border-l-4 shadow-lg transform transition-all duration-300 animate-in slide-in-from-bottom-8 ${typeStyles[type]} min-w-75 max-w-md`}
     >
       <span className={`flex-1 font-medium ${textColor}`}>{message}</span>
       <button
@@ -148,10 +156,7 @@ const ConfirmationModal = ({
           />
         </div>
 
-        <h3 className="text-xl font-black text-gray-900 dark:text-white mb-2">
-          {title}
-        </h3>
-        <p className="text-sm font-medium text-gray-700 dark:text-gray-200 mb-8 max-w-280px leading-relaxed">
+        <p className="text-sm font-medium text-gray-700 dark:text-gray-200 mb-8 max-w-70 leading-relaxed">
           {message}
         </p>
 
@@ -194,10 +199,8 @@ const ConfirmationModal = ({
  * @returns {JSX.Element}
  */
 export const NotificationProvider = ({ children }) => {
-  /** @type {[{ id: string, message: string, type: string, duration: number }[], Function]} */
   const [toasts, setToasts] = useState([]);
 
-  /** @type {[object, Function]} */
   const [confirmModal, setConfirmModal] = useState({
     isOpen: false,
     title: "",
@@ -209,22 +212,19 @@ export const NotificationProvider = ({ children }) => {
     cancelText: "Cancel",
   });
 
-  /**
-   * Display a toast notification.
-   *
-   * Each toast receives a unique ID (crypto.randomUUID) and is automatically removed
-   * after `duration` milliseconds.
-   *
-   * @param {string} message - The text to display.
-   * @param {'info'|'success'|'error'|'warning'} [type='info'] - Semantic type
-   *   controlling colour.
-   * @param {number} [duration=5000] - Auto-dismiss delay in ms.
-   */
-
   const timersRef = useRef(new Map());
 
+  // Clear all pending toast timers on unmount (prevents setState-after-unmount and leaked closures)
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      timers.forEach((timer) => clearTimeout(timer));
+      timers.clear();
+    };
+  }, []);
+
   const showToast = useCallback((message, type = "info", duration = 5000) => {
-    const id = crypto.randomUUID();
+    const id = generateId();
     setToasts((prev) => [...prev, { id, message, type, duration }]);
 
     const timer = setTimeout(() => {
@@ -235,11 +235,6 @@ export const NotificationProvider = ({ children }) => {
     timersRef.current.set(id, timer);
   }, []);
 
-  /**
-   * Remove a toast immediately by ID (used by the close button).
-   *
-   * @param {string} id - The crypto.randomUUID of the toast to dismiss.
-   */
   const removeToast = useCallback((id) => {
     const timer = timersRef.current.get(id);
     if (timer) {
@@ -255,8 +250,6 @@ export const NotificationProvider = ({ children }) => {
    * The `onConfirm` callback is wrapped to automatically close the modal
    * before executing. The `onCancel` callback is wrapped similarly and is
    * optional — if omitted the modal simply closes.
-   *
-   * @param {{ title: string, message: string, onConfirm: () => void, onCancel?: () => void, type?: 'info'|'warning'|'danger', confirmText?: string, cancelText?: string }} config
    */
   const showConfirm = useCallback(
     ({
@@ -289,25 +282,14 @@ export const NotificationProvider = ({ children }) => {
   );
 
   /**
-   * Programmatically close the confirmation modal without executing either
-   * callback. Useful for cleanup or external state changes.
-   */
-  const closeConfirm = useCallback(() => {
-    setConfirmModal((prev) => ({ ...prev, isOpen: false }));
-  }, []);
-
-  /**
    * Memoised context value to prevent unnecessary re-renders of consumers.
-   *
-   * @type {{ showToast: Function, showConfirm: Function, closeConfirm: Function }}
    */
   const value = useMemo(
     () => ({
       showToast,
       showConfirm,
-      closeConfirm,
     }),
-    [showToast, showConfirm, closeConfirm],
+    [showToast, showConfirm],
   );
 
   return (
@@ -318,6 +300,8 @@ export const NotificationProvider = ({ children }) => {
       <aside
         className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50 flex flex-col items-center"
         aria-label="Notifications"
+        arial-live="polite"
+        aria-atomic="false"
       >
         {toasts.map((toast) => (
           <Toast key={toast.id} {...toast} onClose={removeToast} />
