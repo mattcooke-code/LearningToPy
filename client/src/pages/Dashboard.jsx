@@ -1,6 +1,6 @@
 // Dashboard.jsx
 import { useState, useMemo } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 // CONTEXT
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
@@ -119,7 +119,6 @@ const FALLBACK_PROGRESS = {
 const Dashboard = () => {
   const { user, loading: authLoading, isAuthenticated } = useAuth();
   const { updateThemeFromCourseProgress } = useTheme();
-  const location = useLocation();
 
   const [isLeaderboardModalOpen, setIsLeaderboardModalOpen] = useState(false);
   const [isHallOfFameModalOpen, setIsHallOfFameModalOpen] = useState(false);

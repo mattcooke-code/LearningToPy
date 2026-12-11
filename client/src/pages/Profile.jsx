@@ -1,6 +1,5 @@
 // Profile.jsx
 import { useState } from "react";
-import { useLocation } from "react-router-dom";
 // CONTEXT
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
@@ -34,7 +33,6 @@ const Profile = () => {
     triggerLeaderboardRefresh,
   } = useAuth();
   const { updateThemeFromCourseProgress } = useTheme();
-  const location = useLocation();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeAccountSection, setActiveAccountSection] = useState(null);
 
