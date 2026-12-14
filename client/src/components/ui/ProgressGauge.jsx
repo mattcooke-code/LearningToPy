@@ -53,7 +53,6 @@
  *
  * @accessibility
  * - Clear visual hierarchy with high contrast
- * - Semantic text elements for screen readers
  * - Consistent color scheme with meaning
  * - Responsive sizing maintains proportions
  */
@@ -78,7 +77,7 @@ const ProgressGauge = ({ progress = 0, size = 200 }) => {
           viewBox="0 0 200 200"
           className="w-full h-full"
           role="img"
-          aria-label={`Course progress: ${safeProgress}`}
+          aria-label={`Course progress: ${safeProgress}%`}
           // Flip the entire SVG 180 degrees to put the gap at 6 o'clock
           style={{ transform: "rotate(180deg)" }}
         >
@@ -130,7 +129,7 @@ const ProgressGauge = ({ progress = 0, size = 200 }) => {
           />
 
           {/* Counter-rotate internal elements to keep text/needle upright and logical */}
-          <g transform="rotate(-180 100 100)">
+          <g transform="rotate(-180 100 100)" aria-hidden="true">
             {/* CENTER TEXT - rendered first (behind needle) */}
             <text
               x="100"
