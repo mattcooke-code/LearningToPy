@@ -12,7 +12,7 @@ const getCookieOptions = () => {
   const options = {
     httpOnly: true,
     secure: isProduction,
-    sameSite: "Lax",
+    sameSite: "lax",
     path: "/",
   };
 
