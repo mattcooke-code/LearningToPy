@@ -63,15 +63,15 @@ const LeaderboardRow = ({ rank, user, isCurrent }) => {
 
   return (
     <div
-      className={`flex items-center justify-between p-3 rounded-lg transition ${
+      className={`flex items-center justify-between gap-3 overflow-hidden p-3 rounded-lg transition ${
         isCurrent
           ? "bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800"
           : "bg-gray-50 dark:bg-gray-800/50 hover:bg-gray-100 dark:hover:bg-gray-700/50"
       }`}
     >
-      <div className="flex items-center space-x-3">
+      <div className="flex min-w-0 items-center space-x-3">
         <div
-          className={`h-8 w-8 rounded-full flex items-center justify-center text-sm font-semibold ${
+          className={`h-8 w-8 shrink-0 rounded-full flex items-center justify-center text-sm font-semibold ${
             isCurrent
               ? "bg-blue-500 dark:bg-blue-600 text-white"
               : rank <= 3
@@ -81,9 +81,10 @@ const LeaderboardRow = ({ rank, user, isCurrent }) => {
         >
           {getRankDisplay(rank)}
         </div>
-        <div>
+        <div className="min-w-0">
           <span
-            className={`font-medium ${
+            title={user.isAnonymous ? "Anonymous Learner" : undefined}
+            className={`block truncate font-medium ${
               isCurrent
                 ? "text-blue-700 dark:text-blue-400"
                 : "text-gray-700 dark:text-gray-200"
@@ -93,14 +94,9 @@ const LeaderboardRow = ({ rank, user, isCurrent }) => {
               ? `Learner #${user._id.slice(-6)}`
               : user.username}
           </span>
-          {user.isAnonymous && (
-            <span className="ml-2 text-xs text-gray-500 dark:text-gray-400">
-              (Anonymous)
-            </span>
-          )}
         </div>
       </div>
-      <span className="text-python-blue dark:text-python-light font-bold">
+      <span className="shrink-0 whitespace-nowrap text-python-blue dark:text-python-light font-bold">
         {user.xp.toLocaleString()} XP
       </span>
     </div>
