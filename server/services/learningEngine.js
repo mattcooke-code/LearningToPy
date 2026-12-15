@@ -23,6 +23,7 @@ const dateUtils = require("../utils/dateUtils");
 const exerciseHelpers = require("../utils/exerciseHelpers");
 const navigation = require("../utils/navigation");
 const generalUtils = require("../utils/generalUtils");
+const lessonHelpers = require("../utils/lessonHelpers");
 const levelUtils = require("../utils/levelUtils");
 const quizHelpers = require("../utils/quizHelpers");
 // ---CONFIG & CONSTANTS---
@@ -270,31 +271,6 @@ const fetchUserCompletionData = async (userId, { fullDocs = false } = {}) => {
     lessonCompletions: fullDocs ? lessonCompletions : undefined,
     moduleCompletions: fullDocs ? moduleCompletions : undefined,
   };
-};
-
-/**
- * Fetch all published lessons for a set of module IDs in one query,
- * grouped by moduleId for O(1) lookup.
- *
- * @param {string[]} moduleIds
- * @returns {Promise<Object<string, Object[]>>} Map of moduleId → lessons array
- */
-const fetchLessonsByModule = async (moduleIds) => {
-  const allLessons = await Lesson.find({
-    moduleId: { $in: moduleIds },
-    isPublished: true,
-  })
-    .select("_id moduleId")
-    .lean();
-
-  const lessonsByModule = {};
-  allLessons.forEach((lesson) => {
-    const key = lesson.moduleId.toString();
-    if (!lessonsByModule[key]) lessonsByModule[key] = [];
-    lessonsByModule[key].push(lesson);
-  });
-
-  return lessonsByModule;
 };
 
 /**
@@ -1158,7 +1134,7 @@ const fixUserModuleProgress = async (userId) => {
 
   // Fetch all lessons for all modules in one query
   const moduleIds = modules.map((m) => m._id);
-  const lessonsByModule = await fetchLessonsByModule(moduleIds);
+  const lessonsByModule = await lessonHelpers.fetchLessonsByModule(moduleIds);
 
   let modulesFixed = [];
   let highestFixedOrder = 0;
@@ -1489,7 +1465,6 @@ module.exports = {
   // Helpers
   validateCodeSubmission,
   fetchUserCompletionData,
-  fetchLessonsByModule,
   getCurriculumProgressStats,
   // Orchestrators
   processLessonCompletion,

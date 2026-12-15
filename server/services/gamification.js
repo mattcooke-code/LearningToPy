@@ -3,7 +3,7 @@
 const {
   BADGE_DEFINITIONS_CORE,
 } = require("../../shared/constants/badgeDefinitions.cjs");
-const { toStringId } = require("../utils/generalUtils");
+
 const Module = require("../models/Module");
 const Lesson = require("../models/Lesson");
 const LessonCompletion = require("../models/LessonCompletion");
@@ -11,6 +11,8 @@ const ModuleCompletion = require("../models/ModuleCompletion");
 const QuizAttempt = require("../models/QuizAttempt");
 const CourseCompletion = require("../models/CourseCompletion");
 const { ACTIVE_LEADERBOARD_FILTER } = require("./leaderboardService");
+const generalUtils = require("../utils/generalUtils");
+const lessonHelpers = require("../utils/lessonHelpers");
 
 // --- CONSTANTS ---
 const TOTAL_CURRICULUM_MODULES = 20; // M1–M20, excluding M0
@@ -22,7 +24,7 @@ const buildModuleOrderCache = async () => {
     .select("_id order")
     .lean();
   const cache = new Map();
-  modules.forEach((m) => cache.set(m.order, toStringId(m._id)));
+  modules.forEach((m) => cache.set(m.order, generalUtils.toStringId(m._id)));
   return cache;
 };
 
@@ -52,11 +54,15 @@ const createBadgeHelpers = async (user) => {
     ]);
 
   const completedModuleSet = new Set(
-    moduleCompletions.map((mc) => toStringId(mc.moduleId)).filter(Boolean),
+    moduleCompletions
+      .map((mc) => generalUtils.toStringId(mc.moduleId))
+      .filter(Boolean),
   );
 
   const completedLessonSet = new Set(
-    lessonCompletions.map((lc) => toStringId(lc.lessonId)).filter(Boolean),
+    lessonCompletions
+      .map((lc) => generalUtils.toStringId(lc.lessonId))
+      .filter(Boolean),
   );
 
   // Store lesson completions for engagement badge checks
@@ -64,6 +70,12 @@ const createBadgeHelpers = async (user) => {
 
   // Single DB call — cache order → moduleId for the entire evaluation run
   const moduleOrderCache = await buildModuleOrderCache();
+
+  // Prefetch every curriculum module's lessons once so per-badge progress
+  // calculations don't each issue their own Lesson query.
+  const lessonsByModule = await lessonHelpers.fetchLessonsByModule([
+    ...moduleOrderCache.values(),
+  ]);
 
   const hasCompletedModuleByOrder = (order) => {
     const moduleId = moduleOrderCache.get(order);
@@ -79,7 +91,9 @@ const createBadgeHelpers = async (user) => {
 
     const completedInModule = (
       await Lesson.find({ moduleId, isPublished: true }).select("_id").lean()
-    ).filter((l) => completedLessonSet.has(toStringId(l._id))).length;
+    ).filter((l) =>
+      completedLessonSet.has(generalUtils.toStringId(l._id)),
+    ).length;
 
     return completedInModule >= totalLessons;
   };
@@ -92,10 +106,33 @@ const createBadgeHelpers = async (user) => {
       return false;
     }).length;
 
+  /**
+   * Percentage of a module's published lessons the user has completed.
+   * Returns 0 if the module has no published lessons or doesn't exist.
+   * Note: this is *lesson* progress, which is what the badge progress bar
+   * displays. Module *badge earning* still requires full module completion
+   * (all lessons + passing the module quiz, except the final module) via
+   * `check` — see BADGE_LOGIC_MAP.
+   */
+  const getModuleLessonProgressPercentage = (order) => {
+    const moduleId = moduleOrderCache.get(order);
+    if (!moduleId) return 0;
+
+    const lessons = lessonsByModule[moduleId] || [];
+    if (lessons.length === 0) return 0;
+
+    const completedCount = lessons.filter((l) =>
+      completedLessonSet.has(generalUtils.toStringId(l._id)),
+    ).length;
+
+    return Math.round((completedCount / lessons.length) * 100);
+  };
+
   return {
     hasCompletedModuleByOrder,
     hasSweptModule,
     completedCurriculumModuleCount,
+    getModuleLessonProgressPercentage,
     completedModuleSet,
     completedLessonSet,
     moduleOrderCache,
@@ -111,7 +148,10 @@ const BADGE_LOGIC_MAP = {
   // ─── M0 ───────────────────────────────────────────────────────
   "orientation-complete": {
     check: (h) => h.hasCompletedModuleByOrder(0),
-    progress: (h) => (h.hasCompletedModuleByOrder(0) ? 100 : 0),
+    progress: (h) =>
+      h.hasCompletedModuleByOrder(0)
+        ? 100
+        : h.getModuleLessonProgressPercentage(0),
   },
 };
 
@@ -119,7 +159,10 @@ const BADGE_LOGIC_MAP = {
 for (let i = 1; i <= 20; i++) {
   BADGE_LOGIC_MAP[`module-${i}-complete`] = {
     check: (h) => h.hasCompletedModuleByOrder(i),
-    progress: (h) => (h.hasCompletedModuleByOrder(i) ? 100 : 0),
+    progress: (h) =>
+      h.hasCompletedModuleByOrder(i)
+        ? 100
+        : h.getModuleLessonProgressPercentage(i),
   };
 }
 

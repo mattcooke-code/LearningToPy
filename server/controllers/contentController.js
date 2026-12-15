@@ -10,7 +10,7 @@ const learningEngine = require("../services/learningEngine");
 const quizHelpers = require("../utils/quizHelpers");
 const moduleProgress = require("../services/moduleProgress");
 const progressFormatter = require("../services/progressFormatter");
-
+const lessonHelpers = require("../utils/lessonHelpers");
 const { sendJsonResponse } = require("../utils/responseHelpers");
 
 // ─── CONTROLLER FUNCTIONS ────────────────────────────────────
@@ -38,7 +38,7 @@ const getAllModules = catchAsync(async (req, res, next) => {
 
   // Single query for all lessons across all modules
   const moduleIds = modules.map((m) => m._id);
-  const lessonsByModule = await learningEngine.fetchLessonsByModule(moduleIds);
+  const lessonsByModule = await lessonHelpers.fetchLessonsByModule(moduleIds);
 
   const modulesWithProgress = modules.map((module) => {
     const lessons = lessonsByModule[module._id.toString()] || [];
@@ -100,7 +100,7 @@ const getModule = catchAsync(async (req, res, next) => {
 
   const [completionData, lessonsByModule] = await Promise.all([
     learningEngine.fetchUserCompletionData(userId),
-    learningEngine.fetchLessonsByModule([moduleId]),
+    lessonHelpers.fetchLessonsByModule([moduleId]),
   ]);
 
   const { completedLessons, completedModules, quizAttempts } = completionData;
