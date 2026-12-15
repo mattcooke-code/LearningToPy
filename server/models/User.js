@@ -236,7 +236,7 @@ UserSchema.index({ streakLastCheckedDate: -1 }); // Streak checks
 UserSchema.index({ "weeklyProgress.weekStartDate": -1 }); // Weekly reset queries
 
 // ── Pre-save Hook ─────────────────────────────────────
-UserSchema.pre("save", function (next) {
+UserSchema.pre("save", function () {
   // Only update lastEngagementAt when progress-related fields change
   if (
     this.isNew ||
@@ -247,7 +247,6 @@ UserSchema.pre("save", function (next) {
   ) {
     this.lastEngagementAt = new Date();
   }
-  next();
 });
 
 // ── Statics ───────────────────────────────────────────
