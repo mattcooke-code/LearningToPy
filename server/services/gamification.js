@@ -10,12 +10,10 @@ const LessonCompletion = require("../models/LessonCompletion");
 const ModuleCompletion = require("../models/ModuleCompletion");
 const QuizAttempt = require("../models/QuizAttempt");
 const CourseCompletion = require("../models/CourseCompletion");
+const courseConfig = require("../config/courseConfig");
 const { ACTIVE_LEADERBOARD_FILTER } = require("./leaderboardService");
 const generalUtils = require("../utils/generalUtils");
 const lessonHelpers = require("../utils/lessonHelpers");
-
-// --- CONSTANTS ---
-const TOTAL_CURRICULUM_MODULES = 20; // M1–M20, excluding M0
 
 // --- DB HELPERS ---
 
@@ -200,25 +198,29 @@ Object.assign(BADGE_LOGIC_MAP, {
   },
   "halfway-there": {
     check: (h) =>
-      h.completedCurriculumModuleCount() >= TOTAL_CURRICULUM_MODULES / 2,
+      h.completedCurriculumModuleCount() >=
+      courseConfig.TOTAL_CURRICULUM_MODULES / 2,
     progress: (h) =>
       Math.min(
         100,
         Math.round(
           (h.completedCurriculumModuleCount() /
-            (TOTAL_CURRICULUM_MODULES / 2)) *
+            (courseConfig.TOTAL_CURRICULUM_MODULES / 2)) *
             100,
         ),
       ),
   },
   "course-complete": {
     check: (h) =>
-      h.completedCurriculumModuleCount() >= TOTAL_CURRICULUM_MODULES,
+      h.completedCurriculumModuleCount() >=
+      courseConfig.TOTAL_CURRICULUM_MODULES,
     progress: (h) =>
       Math.min(
         100,
         Math.round(
-          (h.completedCurriculumModuleCount() / TOTAL_CURRICULUM_MODULES) * 100,
+          (h.completedCurriculumModuleCount() /
+            courseConfig.TOTAL_CURRICULUM_MODULES) *
+            100,
         ),
       ),
   },
