@@ -1231,7 +1231,9 @@ const getUserProgressSummary = async (userId) => {
   if (!user) return null;
 
   // Reusing fetchUserCompletionData helper
-  const completionData = await fetchUserCompletionData(userId);
+  const completionData = await fetchUserCompletionData(userId, {
+    fullDocs: true,
+  });
   const completedLessonIds = completionData.completedLessons;
   const completedModuleIds = completionData.completedModules;
 
@@ -1310,6 +1312,8 @@ const getUserProgressSummary = async (userId) => {
     totalCurriculumModules: curriculumModules.length,
     currentModuleData,
     moduleOrderMap,
+    lessonCompletions: completionData.lessonCompletions,
+    moduleCompletions: completionData.moduleCompletions,
     trackingStats: {
       averageQuizScore,
       optimalSolutions,

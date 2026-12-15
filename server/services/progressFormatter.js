@@ -208,7 +208,7 @@ const hasCompletedChallengeGroup = (lessonCompletions, groupId) => {
 const calculateDaysActive = (user) => {
   const uniqueDays = new Set();
 
-  if (user.lessonCompletionHistory) {
+  if (Array.isArray(user.lessonCompletionHistory)) {
     user.lessonCompletionHistory.forEach((entry) => {
       if (entry.completedAt) {
         const dateKey = new Date(entry.completedAt).toISOString().split("T")[0];
@@ -224,7 +224,7 @@ const calculateDaysActive = (user) => {
     uniqueDays.add(dateKey);
   }
 
-  if (user.moduleCompletionHistory) {
+  if (Array.isArray(user.moduleCompletionHistory)) {
     user.moduleCompletionHistory.forEach((entry) => {
       if (entry.completedAt) {
         const dateKey = new Date(entry.completedAt).toISOString().split("T")[0];
