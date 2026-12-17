@@ -42,31 +42,34 @@ check_value(150) # Output: Value is too high!
 
 :::note
 
-- **Local Scope** (The _"Scotty Doesn't Know"_ Rule): In this 2004 song by Lustra, a specific secret exists within a small circle of people (the function). Scotty is outside that circle, so he has **no access** to that information. In Python, if you define a variable inside a function, the rest of the program is "Scotty" — it simply doesn't know that variable exists. The secret stays in the function!
-- **Global Scope** (The _"Everybody Hurts"_ Rule): In the R.E.M. classic, "pain" is a global variable. It doesn't matter who you are, everyone has access to it because it is defined at the highest level. A global variable in Python is a common point of reference that any function can read at any time.
-  :::
+- **Local Scope** (_The "Spider-Man" Rule_): Only a select few inside Peter Parker's inner circle know that he and Spider-Man are the same person. Inside his own function (`peters_apartment()`), that secret variable exists and can be used freely. Outside of it, the rest of the program is J. Jonah Jameson—it simply cannot see the link.
+- **Global Scope** (_The "Iron Man" Rule_): Tony Stark stood up at a press conference and declared, _"I am Iron Man."_ That fact is **global**. It doesn't matter which function or part of the program you are in, everyone has access to that variable at all times.
+
+_Another way to picture it:_ Think of a strategy game like **Age of Empires**. **Global variables** are like having _Reveal Map_ turned on—they are visible across the entire board. **Local variables** are like the _Fog of War_—a unit (function) can only see what is immediately inside its own area of visibility.
+
+:::
 
 ```python
-def eurotrip_incident():
-    secret = "Scotty doesn't know!"  # 🎵 Local variable - defined INSIDE function
-    print(secret)  # Works fine inside
+def peters_apartment():
+    spider_man_identity = "Peter Parker"  # 🕷️ Local variable - defined INSIDE function
+    print(f"Spider-Man is {spider_man_identity}")  # Works fine inside
 
-eurotrip_incident()  # Prints: Scotty doesn't know!
-print(secret)  # ❌ NameError! Scotty (the program) doesn't know!
+peters_apartment()          # Prints: Spider-Man is Peter Parker
+print(spider_man_identity)  # ❌ NameError! J. Jonah Jameson doesn't know the connection!
 ```
 
 ```python
-pain = "everybody hurts sometimes"  # 🎵 Global variable - defined OUTSIDE function
+iron_man_identity = "Tony Stark"  # 🦾 Global variable - defined OUTSIDE function
 
-def rem_song():
-    print(pain)  # Works - global variables are universal
+def daily_bugle():
+    print(f"Iron Man is {iron_man_identity}")  # Works - even Jameson knows!
 
-def cover_band():
-    print(pain)  # Also works - everyone can access the pain!
+def ny_bystander():
+    print(f"Iron Man is {iron_man_identity}")  # Also works - global variables are accessible everywhere!
 
-rem_song()      # Prints: everybody hurts sometimes
-cover_band()    # Prints: everybody hurts sometimes
-print(pain)     # Also works at global level
+daily_bugle()             # Prints: Iron Man is Tony Stark
+ny_bystander()        # Prints: Iron Man is Tony Stark
+print(iron_man_identity)  # Prints: Tony Stark (works at global level too!)
 ```
 
 ## 3. Modifying Global Variables (The `global` Keyword)
