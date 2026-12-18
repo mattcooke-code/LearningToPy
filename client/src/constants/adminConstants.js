@@ -42,6 +42,7 @@ export const ADMIN_MENU_ITEMS = [
     badgeCount: 3, // Dynamic value
   },
   { path: "/admin/analytics", label: "Analytics", icon: PieChart },
+  { path: "/docs", label: "Documentation", icon: FileText },
 ];
 
 /**

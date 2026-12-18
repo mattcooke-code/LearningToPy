@@ -1,6 +1,6 @@
 // App.jsx
+import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
-
 // PAGES
 import Curriculum from "./pages/Curriculum";
 import Dashboard from "./pages/Dashboard";
@@ -36,6 +36,7 @@ import AdminLayout from "./components/admin/AdminLayout";
 import AdminGuard from "./components/layout/AdminGuard";
 import AppLayout from "./components/layout/AppLayout";
 import Footer from "./components/layout/Footer";
+import LoadingState from "./components/ui/LoadingState";
 import Navbar from "./components/layout/Navbar";
 import ProtectedRoute from "./components/layout/ProtectedRoute";
 import ScrollToHashElement from "./components/layout/ScrollToHashElement";
@@ -45,6 +46,8 @@ import { useTheme } from "./context/ThemeContext";
 import ModalManager from "./modals/ModalManager";
 
 function App() {
+  const DocsPage = lazy(() => import("./pages/DocsPage"));
+
   useCourseThemeUpdater();
   usePageViewTracker();
 
@@ -74,6 +77,17 @@ function App() {
             <Route path="/faq" element={<FAQ />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
+
+            <Route
+              path="/docs"
+              element={
+                <Suspense
+                  fallback={<LoadingState message="Loading documentation…" />}
+                >
+                  <DocsPage />
+                </Suspense>
+              }
+            />
 
             {/* PROTECTED */}
             <Route
